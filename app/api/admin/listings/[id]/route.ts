@@ -51,6 +51,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       ...(data.description !== undefined ? { description: data.description } : {}),
       ...(data.imageUrl !== undefined ? { imageUrl: data.imageUrl } : {}),
       ...(data.gallery !== undefined ? { gallery: JSON.stringify(data.gallery) } : {}),
+      ...(data.realtorUrl !== undefined ? { realtorUrl: data.realtorUrl } : {}),
       ...(data.published !== undefined ? { published: data.published } : {}),
     },
   });

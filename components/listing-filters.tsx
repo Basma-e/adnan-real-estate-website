@@ -61,7 +61,7 @@ export function ListingFilters({
             name="city"
             type="text"
             defaultValue={values.city ?? ""}
-            placeholder="Sample City"
+            placeholder="Edmonton"
             className={fieldClass}
           />
         )}
@@ -125,7 +125,7 @@ export function ListingFilters({
         </Link>
       </div>
       <p className="text-sm text-muted sm:col-span-2 lg:col-span-5">
-        Bed counts are minimums. Price is a maximum. Filters apply only to homes Adnan publishes.
+        Bed counts are minimums. A development site has no bedroom count, so it stays out of bedroom filters. Price is a maximum. Filters apply only to listings Adnan publishes.
       </p>
     </form>
   );

@@ -1,27 +1,45 @@
 import type { Metadata } from "next";
-import { Outfit } from "next/font/google";
+import { Lato, Marcellus, Montserrat } from "next/font/google";
 import "./globals.css";
 import { getMetadataBase, site } from "@/lib/site";
 
-const outfit = Outfit({
+const lato = Lato({
   subsets: ["latin"],
-  variable: "--font-outfit",
+  weight: ["400", "700"],
+  variable: "--font-lato",
+  display: "swap",
+});
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-montserrat",
+  display: "swap",
+});
+
+const marcellus = Marcellus({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-marcellus",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: getMetadataBase(),
   title: {
-    default: "Adnan | Sable Realty",
-    template: "%s | Adnan · Sable Realty",
+    default: "Adnan Shaben, REALTOR® | Sable Realty",
+    template: "%s | Adnan Shaben · Sable Realty",
   },
   description: site.description,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${outfit.variable} h-full`}>
-      <body className="flex min-h-full flex-col bg-white font-sans text-ink antialiased">
+    <html
+      lang="en"
+      className={`${lato.variable} ${montserrat.variable} ${marcellus.variable} h-full`}
+    >
+      <body className="flex min-h-full flex-col bg-ivory font-sans text-ink antialiased">
         {children}
       </body>
     </html>

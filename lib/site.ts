@@ -1,13 +1,20 @@
 export const site = {
-  agentName: "Adnan",
+  agentName: "Adnan Shaben",
+  agentShortName: "Adnan",
+  credentials: "B.Com., REALTOR®",
   brokerage: "Sable Realty",
-  city: "Sample City",
-  phoneDisplay: "(000) 000-0000",
-  phoneHref: "tel:+10000000000",
-  email: "hello@example.com",
-  license: "License # SAMPLE",
+  brokerageAddress: "102, 10350 124 St NW, Edmonton, AB T5N 3V9",
+  city: "Edmonton",
+  market: "North Edmonton, Alberta",
+  phoneDisplay: "780-405-0030",
+  phoneHref: "tel:+17804050030",
+  email: "adnan@sablerealty.ca",
+  instagram: "https://www.instagram.com/adnanshaben",
+  facebook: "https://www.facebook.com/share/1CFRWvSPF8/",
+  tagline: "Helping you buy, sell, and invest with confidence.",
+  bio: "Hi, I’m Adnan Shaben. I’ve been a licensed REALTOR® with Sable Realty since 2021, and I hold a Bachelor of Commerce in Marketing and Finance. Whether you’re buying your first home, selling or investing, I’m here to help you make a confident move, with honest advice every step of the way.",
   description:
-    "Adnan is a Sample City real estate agent at Sable Realty, helping people buy and sell homes.",
+    "Adnan Shaben, B.Com., REALTOR® at Sable Realty. Helping you buy, sell, and invest with confidence in North Edmonton, Alberta.",
 } as const;
 
 export const listingsDatabaseMessage =
@@ -44,9 +51,9 @@ export const focusRing =
 export const focusRingOnNavy =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
-export const buttonCyan = `inline-flex min-h-12 items-center justify-center bg-cyan px-6 text-sm font-semibold tracking-[0.14em] text-navy uppercase ${focusRing}`;
+export const buttonCyan = `inline-flex min-h-12 items-center justify-center border border-gold bg-navy px-6 text-sm font-semibold tracking-[0.14em] text-white uppercase ${focusRingOnNavy}`;
 
-export const buttonOnNavy = `inline-flex min-h-12 items-center justify-center border border-white px-6 text-sm font-semibold tracking-[0.14em] text-white uppercase ${focusRingOnNavy}`;
+export const buttonOnNavy = `inline-flex min-h-12 items-center justify-center border border-gold px-6 text-sm font-semibold tracking-[0.14em] text-white uppercase ${focusRingOnNavy}`;
 
 export const buttonLine = `inline-flex min-h-12 items-center justify-center border border-navy px-6 text-sm font-semibold tracking-[0.14em] text-navy uppercase ${focusRing}`;
 

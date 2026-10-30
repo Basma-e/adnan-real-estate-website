@@ -1,13 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-navy: #071833;
-  --color-cyan: #3ec6ea;
-  --color-ink: #122033;
-  --color-muted: #3e4e5e;
-  --color-line: #d5dee8;
-  --color-mist: #f4f7fa;
-  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --color-navy: #14284b;
+  --color-gold: #c9a55c;
+  --color-cyan: #29b6e8;
+  --color-ivory: #faf7f0;
+  --color-ink: #1a1a1a;
+  --color-muted: #5c564e;
+  --color-line: #e4dcc8;
+  --color-mist: #f3eee4;
+  --font-sans: var(--font-lato), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-marcellus), ui-serif, Georgia, serif;
 }
 
 html {
@@ -16,9 +20,18 @@ html {
 }
 
 body {
-  background: #ffffff;
+  background: #faf7f0;
   color: var(--color-ink);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 600;
+  }
 }
 
 .skip-link {
@@ -43,13 +56,13 @@ body {
   overflow: visible;
   clip: auto;
   white-space: normal;
-  background: #3ec6ea;
-  color: #071833;
+  background: #14284b;
+  color: #ffffff;
   padding: 0.75rem 1rem;
   font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  outline: 2px solid #071833;
+  outline: 2px solid #c9a55c;
   outline-offset: 2px;
 }

@@ -4,6 +4,22 @@ export const listingStatusSchema = z.enum(["active", "pending", "sold"]);
 
 const gallerySchema = z.array(z.string().trim().min(1).max(500)).max(24);
 
+function isHttpUrlOrEmpty(value: string) {
+  if (value.length === 0) return true;
+  try {
+    const url = new URL(value);
+    return (url.protocol === "http:" || url.protocol === "https:") && url.hostname.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+const realtorUrlSchema = z
+  .string()
+  .trim()
+  .max(2000)
+  .refine(isHttpUrlOrEmpty, "REALTOR.ca link must be an http or https URL");
+
 export const listingWriteSchema = z.object({
   title: z.string().trim().min(2).max(160),
   slug: z.string().trim().max(120).optional(),
@@ -18,6 +34,7 @@ export const listingWriteSchema = z.object({
   status: listingStatusSchema,
   description: z.string().trim().min(1).max(8000),
   imageUrl: z.string().trim().min(1).max(500),
+  realtorUrl: realtorUrlSchema.optional(),
   gallery: gallerySchema.optional(),
   published: z.boolean().optional(),
 });

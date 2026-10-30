@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LeadForm } from "@/components/lead-form";
 import { MortgageCalculator } from "@/components/mortgage-calculator";
-import { eyebrowClass, shell, site } from "@/lib/site";
+import { buttonLine, eyebrowClass, shell } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Buy",
-  description: `How buying a home in ${site.city} works with Adnan at ${site.brokerage}.`,
+  description:
+    "How buying a home in North Edmonton works with Adnan Shaben, REALTOR® at Sable Realty.",
 };
 
 const steps = [
   {
     title: "Tell Adnan what you need",
-    text: `Share your timing, budget, and the parts of ${site.city} you want to see.`,
+    text: "Share your timing, budget, and the North Edmonton communities you want to see. The area pages cover Castle Downs, far-north new builds, and the mature river valley.",
   },
   {
     title: "Review published homes",
-    text: "Start with the listings on this site. A live search of every home for sale comes later, after Sable Realty approves a listing feed.",
+    text: "Start with the listings on this site.",
   },
   {
     title: "Walk through an offer",
@@ -33,12 +35,18 @@ export default function BuyPage() {
       <p className={eyebrowClass}>Buy</p>
       <div className="mt-4 h-px w-12 bg-cyan" aria-hidden="true" />
       <h1 className="mt-4 max-w-3xl text-4xl font-medium tracking-tight text-navy sm:text-5xl">
-        Buying a home in {site.city}
+        Buying a home in North Edmonton
       </h1>
-      <p className="mt-4 max-w-2xl text-base leading-7 text-ink">
-        A simple outline of how Adnan works with buyers. Neighborhood names and contact
-        details elsewhere on this site are samples.
-      </p>
+      <div className="mt-4 max-w-2xl space-y-4 text-base leading-7 text-ink">
+        <p>
+          Adnan Shaben, B.Com., is a REALTOR® with Sable Realty and has been since
+          2021. He helps people buy, sell, and invest in North Edmonton.
+        </p>
+        <p>Helping you buy, sell, and invest with confidence.</p>
+      </div>
+      <Link href="/areas" className={`${buttonLine} mt-8`}>
+        View areas
+      </Link>
 
       <ol className="mt-12 grid gap-6 lg:grid-cols-2">
         {steps.map((step, index) => (

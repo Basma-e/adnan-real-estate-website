@@ -44,6 +44,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
           description: listing.description,
           imageUrl: listing.imageUrl,
           gallery: galleryText(listing.gallery),
+          realtorUrl: listing.realtorUrl ?? "",
           published: listing.published,
         }}
       />

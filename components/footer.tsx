@@ -3,22 +3,28 @@ import { focusRingOnNavy, navLinks, shell, site } from "@/lib/site";
 
 export function Footer() {
   return (
-    <footer className="border-t-2 border-cyan bg-navy text-white">
+    <footer className="border-t border-gold bg-navy text-white">
       <div className={`${shell} grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4`}>
         <div>
-          <p className="text-sm font-medium tracking-[0.18em] uppercase">
-            Adnan at Sable Realty
+          <p className="font-display text-sm tracking-[0.18em] uppercase">
+            {site.agentName}
           </p>
-          <p className="mt-3 text-sm text-white">{site.license}</p>
-          <p className="mt-2 text-sm text-white">{site.city}</p>
+          <p className="mt-3 text-sm text-white">{site.credentials}</p>
+          <p className="mt-3 text-sm leading-6 text-white">{site.brokerage}</p>
+          <p className="mt-2 text-sm leading-6 text-white">{site.brokerageAddress}</p>
+          <p className="mt-2 text-sm text-white">{site.market}</p>
         </div>
         <div>
           <p className="text-xs font-medium tracking-[0.18em] uppercase">Contact</p>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
-              <a href={site.phoneHref} className={`text-white underline-offset-4 hover:underline ${focusRingOnNavy}`}>
+              <a
+                href={site.phoneHref}
+                className={`text-white underline-offset-4 hover:underline ${focusRingOnNavy}`}
+              >
                 {site.phoneDisplay}
               </a>
+              <p className="mt-1 text-white/80">Call or text</p>
             </li>
             <li>
               <a
@@ -26,6 +32,22 @@ export function Footer() {
                 className={`text-white underline-offset-4 hover:underline ${focusRingOnNavy}`}
               >
                 {site.email}
+              </a>
+            </li>
+            <li>
+              <a
+                href={site.instagram}
+                className={`text-white underline-offset-4 hover:underline ${focusRingOnNavy}`}
+              >
+                Instagram
+              </a>
+            </li>
+            <li>
+              <a
+                href={site.facebook}
+                className={`text-white underline-offset-4 hover:underline ${focusRingOnNavy}`}
+              >
+                Facebook
               </a>
             </li>
           </ul>

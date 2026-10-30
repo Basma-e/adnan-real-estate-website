@@ -1,4 +1,4 @@
-import { connection } from "next/server";
+﻿import { connection } from "next/server";
 import type { Listing as ListingRow, Testimonial as TestimonialRow } from "@prisma/client";
 import { db } from "@/lib/db";
 
@@ -20,6 +20,7 @@ export type Listing = {
   description: string;
   imageUrl: string;
   gallery: string[];
+  realtorUrl: string;
   published: boolean;
 };
 
@@ -94,6 +95,7 @@ function toListing(row: ListingRow): Listing {
     description: row.description,
     imageUrl: row.imageUrl,
     gallery: parseGallery(row.gallery),
+    realtorUrl: row.realtorUrl ?? "",
     published: row.published,
   };
 }
@@ -106,6 +108,11 @@ function toTestimonial(row: TestimonialRow): Testimonial {
     detail: row.detail,
     published: row.published,
   };
+}
+
+/** A vacant development site is stored with 0 beds so it is not treated as a home. */
+export function isDevelopmentSite(listing: { beds: number }) {
+  return listing.beds <= 0;
 }
 
 export async function getPublishedListings(filters?: ListingFilters): Promise<Listing[]> {
@@ -121,7 +128,7 @@ export async function getPublishedListings(filters?: ListingFilters): Promise<Li
       published: true,
       ...(city ? { city } : {}),
       ...(status ? { status } : {}),
-      ...(beds !== undefined ? { beds: { gte: beds } } : {}),
+      ...(beds !== undefined && beds > 0 ? { beds: { gte: beds } } : {}),
       ...(maxPrice !== undefined ? { price: { lte: maxPrice } } : {}),
     },
     orderBy: { createdAt: "desc" },
@@ -141,8 +148,10 @@ export async function getListingBySlug(slug: string): Promise<Listing | null> {
 export async function getFeaturedListings(): Promise<Listing[]> {
   await connection();
 
+  const home = { published: true, beds: { gt: 0 } };
+
   const active = await db.listing.findMany({
-    where: { published: true, status: "active" },
+    where: { ...home, status: "active" },
     orderBy: { createdAt: "desc" },
     take: 3,
   });
@@ -151,7 +160,7 @@ export async function getFeaturedListings(): Promise<Listing[]> {
 
   const rest = await db.listing.findMany({
     where: {
-      published: true,
+      ...home,
       id: { notIn: active.map((row) => row.id) },
     },
     orderBy: { createdAt: "desc" },

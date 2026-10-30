@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { LeadForm } from "@/components/lead-form";
-import { eyebrowClass, shell, site } from "@/lib/site";
+import { eyebrowClass, shell } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Sell",
-  description: `Request a sample home valuation from Adnan at ${site.brokerage}.`,
+  description:
+    "Request a home valuation from Adnan Shaben, REALTOR® with Sable Realty in North Edmonton.",
 };
 
 export default function SellPage() {
@@ -19,12 +20,13 @@ export default function SellPage() {
           </h1>
           <div className="mt-6 max-w-xl space-y-4 text-base leading-7 text-ink">
             <p>
-              Send the property address, your name, email, and phone. Adnan can follow up
-              about a price conversation for a home in {site.city}.
+              Send the property address, your name, email, and phone. Adnan Shaben,
+              B.Com., REALTOR® with Sable Realty since 2021, can follow up about a
+              price conversation for a home in North Edmonton.
             </p>
             <p>
-              This form does not show an instant price and it is not an appraisal. The
-              contact details on this site are samples.
+              This form does not show an instant price and it is not an appraisal.
+              Helping you buy, sell, and invest with confidence.
             </p>
           </div>
         </div>

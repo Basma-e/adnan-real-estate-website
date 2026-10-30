@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { focusRingOnNavy } from "@/lib/site";
+import { focusRingOnNavy, site } from "@/lib/site";
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
@@ -18,8 +18,8 @@ export function Logo({ className = "" }: { className?: string }) {
           className="origin-center scale-[1.28] object-cover object-center"
         />
       </span>
-      <span className="text-xs font-medium tracking-[0.32em] text-white sm:text-sm">
-        ADNAN
+      <span className="font-display text-sm tracking-[0.22em] text-white uppercase sm:text-base sm:tracking-[0.28em]">
+        {site.agentShortName}
       </span>
     </Link>
   );

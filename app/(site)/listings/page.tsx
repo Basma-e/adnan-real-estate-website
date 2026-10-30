@@ -10,7 +10,7 @@ import { eyebrowClass, listingsDatabaseMessage, shell, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Listings",
-  description: `Homes Adnan publishes in ${site.city}. Live MLS search is not connected yet.`,
+  description: `Homes Adnan publishes in ${site.city}.`,
 };
 
 export default function ListingsPage({
@@ -25,13 +25,6 @@ export default function ListingsPage({
       <h1 className="mt-4 text-4xl font-medium tracking-tight text-navy sm:text-5xl">
         Published homes
       </h1>
-      <div className="mt-8 max-w-3xl border-l-2 border-cyan pl-4">
-        <h2 className="text-lg font-medium text-navy">Search all homes</h2>
-        <p className="mt-2 text-base leading-7 text-ink">
-          Live MLS search comes later, after {site.brokerage} approves a listing feed. The
-          homes here are the ones Adnan publishes.
-        </p>
-      </div>
       <Suspense fallback={<p className="mt-10 text-sm text-muted">Loading listings</p>}>
         <ListingResults searchParams={searchParams} />
       </Suspense>

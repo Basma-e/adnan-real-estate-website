@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/logo";
-import { buttonCyan, focusRingOnNavy, navLinks, shell } from "@/lib/site";
+import { buttonOnNavy, focusRingOnNavy, navLinks, shell } from "@/lib/site";
 
 function isActive(pathname: string | null, href: string) {
   if (!pathname) return false;
@@ -80,7 +80,7 @@ function HeaderBar({ pathname }: { pathname: string | null }) {
             </li>
           ))}
           <li className="pt-3">
-            <Link href="/contact" className={buttonCyan} onClick={() => setOpen(false)}>
+            <Link href="/contact" className={buttonOnNavy} onClick={() => setOpen(false)}>
               Work with me
             </Link>
           </li>
@@ -104,7 +104,7 @@ function NavLink({
       href={href}
       aria-current={active ? "page" : undefined}
       className={`text-xs font-medium tracking-[0.18em] text-white uppercase ${focusRingOnNavy} ${
-        active ? "underline decoration-cyan decoration-2 underline-offset-8" : ""
+        active ? "underline decoration-gold decoration-2 underline-offset-8" : ""
       }`}
     >
       {label}

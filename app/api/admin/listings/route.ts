@@ -39,6 +39,7 @@ export async function POST(request: Request) {
       description: data.description,
       imageUrl: data.imageUrl,
       gallery: JSON.stringify(data.gallery ?? []),
+      realtorUrl: data.realtorUrl ?? "",
       published: data.published ?? true,
     },
   });

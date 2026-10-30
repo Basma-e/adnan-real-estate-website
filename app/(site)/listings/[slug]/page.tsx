@@ -3,11 +3,10 @@ import Link from "next/link";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { LeadForm } from "@/components/lead-form";
-import { ListingPhoto } from "@/components/listing-card";
-import { formatCount, formatNumber, formatPrice, formatStatus } from "@/lib/format";
-import { getListingBySlug } from "@/lib/listings";
-import type { Listing } from "@/lib/listings";
-import { buttonLine, eyebrowClass, listingsDatabaseMessage, shell } from "@/lib/site";
+import { ListingPhoto, listingFactItems } from "@/components/listing-card";
+import { formatPrice, formatStatus } from "@/lib/format";
+import { getListingBySlug, isDevelopmentSite, type Listing } from "@/lib/listings";
+import { buttonLine, eyebrowClass, focusRingOnNavy, listingsDatabaseMessage, shell } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -72,12 +71,13 @@ async function ListingDetail({ params }: { params: Promise<{ slug: string }> }) 
     notFound();
   }
 
-  const location = [listing.city, listing.state, listing.zip].filter(Boolean).join(", ");
+  const place = formatListingPlace(listing);
   const images = uniqueImages(listing);
   const paragraphs = listing.description
     .split(/\n+/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
+  const subject = isDevelopmentSite(listing) ? "site" : "home";
 
   return (
     <article className={`${shell} py-16 sm:py-24`}>
@@ -89,10 +89,17 @@ async function ListingDetail({ params }: { params: Promise<{ slug: string }> }) 
         </h1>
         <p className="text-2xl font-medium text-navy">{formatPrice(listing.price)}</p>
       </div>
-      <p className="mt-3 text-base text-muted">
-        {listing.address}
-        {location ? `, ${location}` : ""}
-      </p>
+      {place ? <p className="mt-3 text-base text-muted">{place}</p> : null}
+      {listing.realtorUrl.trim() ? (
+        <a
+          href={listing.realtorUrl.trim()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`mt-6 inline-flex min-h-12 items-center justify-center border border-gold bg-navy px-6 text-sm font-semibold text-white ${focusRingOnNavy}`}
+        >
+          View on REALTOR.ca
+        </a>
+      ) : null}
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.8fr)] lg:items-start">
         <div>
@@ -100,7 +107,7 @@ async function ListingDetail({ params }: { params: Promise<{ slug: string }> }) 
             <div className="relative aspect-[16/10] bg-mist">
               <ListingPhoto
                 src={images[0] ?? ""}
-                alt={`${listing.title} at ${listing.address}`}
+                alt={place ? `${listing.title} in ${place}` : listing.title}
                 sizes="(min-width: 1024px) 720px, 100vw"
                 priority
               />
@@ -120,18 +127,29 @@ async function ListingDetail({ params }: { params: Promise<{ slug: string }> }) 
             ) : null}
           </div>
 
+          {listing.slug === "north-glenora-bungalow" ? (
+            <video
+              controls
+              playsInline
+              preload="metadata"
+              className="mt-8 block aspect-[9/16] h-auto w-auto max-h-[450px] max-w-[min(100%,253px)] bg-navy object-contain lg:max-h-none lg:w-[320px] lg:max-w-[320px]"
+              aria-label="Video of the North Glenora bungalow"
+            >
+              <source src="/video/north-glenora.mp4" type="video/mp4" />
+            </video>
+          ) : null}
+
           <dl className="mt-8 grid grid-cols-2 gap-6 border border-line p-5 sm:grid-cols-4">
-            <Fact label="Beds" value={formatCount(listing.beds)} />
-            <Fact label="Baths" value={formatCount(listing.baths)} />
-            <Fact label="Square feet" value={formatNumber(listing.sqft)} />
-            <Fact label="Status" value={formatStatus(listing.status)} />
+            {listingFactItems(listing).map((fact) => (
+              <Fact key={fact.label} label={fact.label} value={fact.value} />
+            ))}
           </dl>
 
           <div className="mt-8 max-w-2xl space-y-4 text-base leading-7 text-ink">
             {paragraphs.length > 0 ? (
               paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)
             ) : (
-              <p>A description will be added for this home.</p>
+              <p>A description will be added for this {subject}.</p>
             )}
           </div>
 
@@ -144,13 +162,22 @@ async function ListingDetail({ params }: { params: Promise<{ slug: string }> }) 
           <LeadForm
             type="listing"
             listingSlug={listing.slug}
-            legend="Ask about this home"
+            legend={`Ask about this ${subject}`}
             submitLabel="Send inquiry"
           />
         </aside>
       </div>
     </article>
   );
+}
+
+function formatListingPlace(listing: Listing) {
+  const region = [listing.city, listing.state, listing.zip].filter(Boolean).join(", ");
+  const street = listing.address.trim();
+  if (!street || street.toLowerCase() === listing.city.trim().toLowerCase()) {
+    return region;
+  }
+  return region ? `${street}, ${region}` : street;
 }
 
 function Fact({ label, value }: { label: string; value: string }) {

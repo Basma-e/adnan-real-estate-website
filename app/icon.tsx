@@ -10,16 +10,36 @@ export default function Icon() {
         style={{
           width: "100%",
           height: "100%",
-          background: "#071833",
-          color: "#3EC6EA",
+          background: "#14284B",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          fontSize: 20,
-          fontWeight: 600,
         }}
       >
-        A
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+          }}
+        >
+          <div
+            style={{
+              width: 12,
+              height: 12,
+              borderRadius: 12,
+              background: "#C9A55C",
+            }}
+          />
+          <div
+            style={{
+              width: 6,
+              height: 9,
+              marginTop: -2,
+              background: "#C9A55C",
+            }}
+          />
+        </div>
       </div>
     ),
     { ...size },

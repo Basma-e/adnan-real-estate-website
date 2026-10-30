@@ -20,6 +20,7 @@ export type ListingFormInitial = {
   description: string;
   imageUrl: string;
   gallery: string;
+  realtorUrl: string;
   published: boolean;
 };
 
@@ -38,6 +39,7 @@ const emptyListing: ListingFormInitial = {
   description: "",
   imageUrl: "",
   gallery: "",
+  realtorUrl: "",
   published: true,
 };
 
@@ -103,6 +105,7 @@ export function ListingForm({ initial = emptyListing }: { initial?: ListingFormI
           .split(/\r?\n/)
           .map((line) => line.trim())
           .filter(Boolean),
+        realtorUrl: values.realtorUrl,
         published: values.published,
       }),
     });
@@ -221,6 +224,17 @@ export function ListingForm({ initial = emptyListing }: { initial?: ListingFormI
           // eslint-disable-next-line @next/next/no-img-element
           <img src={values.imageUrl} alt="" className="h-40 w-full rounded-2xl object-cover sm:col-span-2" />
         ) : null}
+        <label className="grid gap-1 text-sm font-medium text-slate-700 sm:col-span-2">
+          REALTOR.ca link
+          <input
+            className={fieldClass}
+            type="url"
+            inputMode="url"
+            value={values.realtorUrl}
+            onChange={(event) => update("realtorUrl", event.target.value)}
+            placeholder="https://www.realtor.ca/..."
+          />
+        </label>
         <label className="grid gap-1 text-sm font-medium text-slate-700 sm:col-span-2">
           Gallery
           <textarea
