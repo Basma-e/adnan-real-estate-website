@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Listing {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  address     String
+  city        String
+  state       String
+  zip         String
+  price       Int
+  beds        Int
+  baths       Float
+  sqft        Int
+  status      String
+  description String
+  imageUrl    String
+  gallery     String   @default("[]")
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Lead {
+  id          String   @id @default(cuid())
+  type        String
+  name        String
+  email       String
+  phone       String   @default("")
+  message     String   @default("")
+  address     String   @default("")
+  listingSlug String   @default("")
+  createdAt   DateTime @default(now())
+}
+
+model Testimonial {
+  id        String   @id @default(cuid())
+  quote     String
+  name      String
+  detail    String
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
