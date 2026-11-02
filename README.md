@@ -1,36 +1,41 @@
 # Adnan Realty
 
-A small real estate website for Adnan. Visitors can browse hand-picked listings, read sample reviews, and send a contact, home-valuation, listing, or buyer inquiry. Adnan signs in at `/admin` to add listings, read leads, and publish testimonials.
+Personal site for **Adnan Shaben, B.Com., REALTOR®** at Sable Realty (North Edmonton). Visitors browse hand-picked listings, send contact / valuation / buyer inquiries, and Adnan manages content at `/admin`.
 
-The public pages read published listings from PostgreSQL. Leads are saved in the same database and, when email is configured, forwarded with Resend.
+Stack: Next.js, TypeScript, Tailwind, Prisma, PostgreSQL (Neon in cloud; optional local Postgres for offline preview).
+
+## Which database am I using?
+
+| Mode | How | `DATABASE_URL` |
+| --- | --- | --- |
+| **Neon (default right now)** | `.env` points at Neon project `adnan-realty` (`super-forest-46435650`) | Neon pooled URL (`…-pooler…neon.tech`) |
+| **Local preview** | Terminal 1: `npm run db:up` · Terminal 2: app | `postgresql://postgres:postgres@localhost:5432/adnan_realty` |
+
+- `npm run dev` always uses whatever `DATABASE_URL` is in `.env`. It does **not** auto-switch when you start `db:up`.
+- Local embedded Postgres data lives in `%LOCALAPPDATA%\adnan-realty-pg`. Do not delete that folder if you want to keep local data.
+- Neon already has the schema and the 7 real listings (4 active, 3 sold). Re-seed anytime with `npm run db:seed` while `.env` points at that DB.
+
+### Switch to local Postgres
+
+1. In `.env`, set:
+
+   ```env
+   DATABASE_URL=postgresql://postgres:postgres@localhost:5432/adnan_realty
+   ```
+
+2. `npm run db:up` (leave it running)
+3. `npm run db:deploy` then `npm run db:seed`
+4. `npm run dev`
+
+### Switch back to Neon
+
+Restore the Neon pooled `DATABASE_URL` (and optional `DATABASE_URL_UNPOOLED`) from the Neon console or your saved `.env`. You do not need `db:up`.
 
 ## Run it on your computer
 
-You need Node.js 20 or newer. PostgreSQL can come from Docker, or from the local fallback below if Docker is not installed.
+You need Node.js 20 or newer.
 
-1. Start the database:
-
-   ```bash
-   docker compose up -d
-   ```
-
-   Docker is not required. If it is not installed, open a second terminal and leave this running instead:
-
-   ```bash
-   npm run db:up
-   ```
-
-   That starts PostgreSQL on `localhost:5432` with user `postgres`, password `postgres`, and database `adnan_realty`. The data files live in `%LOCALAPPDATA%\adnan-realty-pg`. Stop the database with Ctrl+C in that terminal.
-
-2. Copy the environment file and fill it in:
-
-   ```bash
-   copy .env.example .env
-   ```
-
-   The local `.env` in this project already has the learning values below. Replace them before a real launch.
-
-3. Install dependencies, create the tables, and load the sample homes:
+1. Install and (if using Neon) skip local Postgres:
 
    ```bash
    npm install
@@ -39,96 +44,83 @@ You need Node.js 20 or newer. PostgreSQL can come from Docker, or from the local
    npm run dev
    ```
 
-   `npm install` generates the Prisma client. `db:deploy` applies the SQL in `prisma/migrations`. The first time you change `prisma/schema.prisma`, create a new migration with:
+2. Or use local Postgres instead (see table above), then the same `db:deploy` / `db:seed` / `dev` commands.
 
-   ```bash
-   npx prisma migrate dev
-   ```
+3. Open [http://localhost:3000](http://localhost:3000).
 
-4. Open [http://localhost:3000](http://localhost:3000).
+Docker alternative for local Postgres:
 
-`npm run build` generates the Prisma client and builds Next.js. It does not migrate the database, so a build still works when Postgres is not running. On a host that should apply migrations during the build, use the Vercel command in the deploy section, or run `npm run db:deploy` yourself.
+```bash
+docker compose up -d
+```
+
+`npm run build` generates the Prisma client and builds Next.js. It does **not** run migrations (so a local build works without Postgres). Vercel uses `vercel.json`, which runs `prisma migrate deploy` during the cloud build.
 
 ## Admin
 
 Sign in at [http://localhost:3000/admin/login](http://localhost:3000/admin/login).
 
-Local learning login:
+Default local learning login (change before public launch):
 
 - Email: `adnan@sable.example`
 - Password: `sable-admin`
 
-Change `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `AUTH_SECRET` before launch. The login page shows these sample values so the project is easy to try. They are not safe for a public site.
+Change `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `AUTH_SECRET` before launch.
 
-From the admin you can:
+From admin you can manage listings (including an optional REALTOR.ca link per listing), leads, and testimonials. Do not scrape REALTOR.ca or wire live MLS/IDX.
 
-- Add, edit, publish, hide, and delete listings
-- Upload a JPEG, PNG, or WebP photo up to 5 MB
-- Read the lead inbox
-- Add, edit, publish, and delete testimonials
+## Environment checklist (Vercel)
 
-## Environment variables
+Required:
 
-| Name | Purpose |
+| Name | Notes |
 | --- | --- |
-| `DATABASE_URL` | PostgreSQL connection string |
-| `ADMIN_EMAIL` | Admin sign-in email |
-| `ADMIN_PASSWORD` | Admin sign-in password |
-| `AUTH_SECRET` | Random string, at least 32 characters, used to sign the session |
-| `AUTH_TRUST_HOST` | Set to `true` on Vercel |
-| `LEAD_EMAIL` | Inbox that receives new leads |
-| `NEXT_PUBLIC_SITE_URL` | Public site URL, with no trailing slash |
-| `RESEND_API_KEY` | Resend API key. Leave blank to save leads without sending email |
-| `EMAIL_FROM` | From address Resend is allowed to use, such as `Adnan Realty <leads@yourdomain.com>` |
-| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
-| `CLOUDINARY_API_KEY` | Cloudinary API key |
-| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
+| `DATABASE_URL` | Neon **pooled** connection string |
+| `ADMIN_EMAIL` | Real admin email (not the sample) |
+| `ADMIN_PASSWORD` | Strong password |
+| `AUTH_SECRET` | ≥32 random chars |
+| `AUTH_TRUST_HOST` | `true` |
+| `LEAD_EMAIL` | `adnan@sablerealty.ca` |
+| `NEXT_PUBLIC_SITE_URL` | Vercel URL first, then custom domain |
 
-Create a Resend account at [resend.com](https://resend.com), add an API key, and verify the domain you send from. A lead is still saved when email is not configured or Resend rejects the message.
+Optional (leads still save without email):
 
-Listing photos uploaded on your computer are written to `public/uploads`. Vercel’s disk is not persistent, so production uploads need all three Cloudinary variables. Create a free account at [cloudinary.com](https://cloudinary.com) and copy the cloud name, API key, and API secret into the environment.
+| Name | Notes |
+| --- | --- |
+| `RESEND_API_KEY` | From [resend.com](https://resend.com) |
+| `EMAIL_FROM` | Verified sender, e.g. `Adnan Realty <leads@yourdomain.com>` |
+| `CLOUDINARY_CLOUD_NAME` / `API_KEY` / `API_SECRET` | Needed for admin photo uploads on Vercel |
 
-## Deploy on Vercel
+Never commit `.env`. `.gitignore` already ignores `.env*`.
 
-1. Push the project to GitHub.
-2. In Vercel, import the repository.
-3. Create a Postgres database. [Neon](https://neon.tech) and Vercel Postgres both work. Copy the connection string into `DATABASE_URL`. Use the direct connection string for migrations if the host gives you a pooled URL and a direct URL. Put the direct URL in `DATABASE_URL` for this project.
-4. Set every variable from the table above. Generate a new `AUTH_SECRET` (a long random string). Set `AUTH_TRUST_HOST` to `true`. Set `NEXT_PUBLIC_SITE_URL` to the Vercel URL at first, then to the custom domain after DNS is working. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to a real login, not the sample ones.
-5. Set the build command to:
+## Deploy (GitHub → Vercel)
+
+Private GitHub repo: [Basma-e/adnan-real-estate-website](https://github.com/Basma-e/adnan-real-estate-website).
+
+1. Push `master` when you are ready (do not commit secrets).
+2. [vercel.com](https://vercel.com) → Add New Project → Import that GitHub repo.
+3. Framework: Next.js. Env vars: paste the checklist above (Neon `DATABASE_URL` already provisioned).
+4. Build command is already in `vercel.json`:
 
    ```bash
    prisma generate && prisma migrate deploy && next build
    ```
 
-   That creates the Prisma client, applies `prisma/migrations`, and builds the site. The local `npm run build` script skips `migrate deploy` so it does not fail when no database is running.
-
-6. Deploy. After it succeeds, open `/admin/login` on the Vercel URL and sign in.
+5. Deploy → open `/admin/login` on the Vercel URL with the **production** admin credentials.
 
 ## Custom domain
 
-A `.com` name is usually about $10–15 per year at [Cloudflare](https://www.cloudflare.com/products/registrar/) or [Namecheap](https://www.namecheap.com/).
+1. Buy a domain (Cloudflare Registrar or Namecheap are fine).
+2. Vercel project → Settings → Domains → add the domain.
+3. Create the exact DNS records Vercel shows (usually A for `@` and CNAME for `www`).
+4. After HTTPS is active, set `NEXT_PUBLIC_SITE_URL` to `https://yourdomain.com` and redeploy.
+5. Optional: Google Search Console → verify domain → submit `/sitemap.xml`.
 
-1. Buy the domain.
-2. In the Vercel project, open Settings, then Domains, and add the domain.
-3. Vercel shows the exact DNS records to create. They are usually an A record for the apex domain (`@`) and a CNAME record for `www`. Copy those values into the DNS panel at the registrar. Do not guess the IP address or the CNAME target.
-4. Wait for DNS to update. Vercel turns on HTTPS automatically once the records match.
-5. Set `NEXT_PUBLIC_SITE_URL` to `https://yourdomain.com` and redeploy.
-6. In [Google Search Console](https://search.google.com/search-console), add the domain, verify it with the DNS record Google shows, and submit `https://yourdomain.com/sitemap.xml`.
+## Still waiting on Adnan
 
-## Replace these placeholders before launch
+Do not invent these on the site:
 
-The public pages still use sample content:
-
-- Last name
-- City
-- Real estate license number
-- Phone number
-- Email address
-- Headshot
-- Biography
-
-Search the site for “Sample”, the placeholder phone, and the sample biography, and replace them with Adnan’s real details. Also replace the sample listings and the Sample Buyer, Sample Seller, and Sample Client reviews, or unpublish them in the admin.
-
-## Later: MLS and IDX
-
-A live “search all homes” feed is a later phase. Use a licensed IDX vendor such as IDX Broker, iHomefinder, or Showcase IDX. Do not scrape realtor sites or the MLS. The brokerage has to approve the feed. Keep Adnan’s hand-picked listings separate from that search. The listings page already has a Search all homes note for this.
+- License number
+- Street addresses for the four active listings (neighborhood-only for now)
+- Bath counts for Hudson / Baturyn solds (noted as unspecified)
+- Real client testimonials (sample reviews exist in seed; unpublish or replace in admin)
