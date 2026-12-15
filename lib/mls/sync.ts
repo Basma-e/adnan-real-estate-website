@@ -1,0 +1,190 @@
+// Keeps the "MlsListing" table in step with the CREA DDF® feed.
+//
+// Called every few minutes (Supabase scheduler) and once a day (Vercel cron) via /api/mls/sync.
+// Each call works for at most ~45 seconds, saves where it stopped, and carries on next call:
+//   - full refresh once a day: reloads every listing in the area, then removes ones no longer in the feed
+//   - in between: only listings changed since the last check
+// A database lock makes overlapping calls skip instead of doubling up.
+
+import type { PoolClient } from "pg";
+import { ddfConfigured, ddfGet, officeUrl, propertyUrl } from "@/lib/mls/ddf";
+import { mapProperty, type DdfProperty, type MlsRow } from "@/lib/mls/map";
+import { mlsPool } from "@/lib/mls/pool";
+
+const LOCK_ID = 774_210_031;
+const FULL_EVERY_MS = 20 * 60 * 60 * 1000;
+const MIN_GAP_MS = 4 * 60 * 1000;
+
+export type SyncState = {
+  mode: "idle" | "full" | "update";
+  nextLink?: string;
+  runStartedAt?: string;
+  lastFullAt?: string;
+  lastUpdateAt?: string;
+  lastRunAt?: string;
+  lastError?: string;
+  lastResult?: string;
+  listings?: number;
+};
+
+const COLUMNS: (keyof MlsRow)[] = [
+  "listingKey", "mlsNumber", "status", "price", "address", "city", "province", "postalCode",
+  "community", "propertyType", "structureType", "beds", "baths", "halfBaths", "sqft", "lotSize",
+  "yearBuilt", "taxes", "parking", "latitude", "longitude", "remarks", "photos", "listingUrl",
+  "officeKey", "listedAt", "modifiedAt",
+];
+
+async function readState(client: PoolClient): Promise<SyncState> {
+  const { rows } = await client.query<{ value: string }>(
+    `SELECT "value" FROM "MlsSyncState" WHERE "id" = 'ddf'`,
+  );
+  try {
+    return rows[0] ? (JSON.parse(rows[0].value) as SyncState) : { mode: "idle" };
+  } catch {
+    return { mode: "idle" };
+  }
+}
+
+async function writeState(client: PoolClient, state: SyncState) {
+  await client.query(
+    `INSERT INTO "MlsSyncState" ("id", "value", "updatedAt") VALUES ('ddf', $1, now())
+     ON CONFLICT ("id") DO UPDATE SET "value" = EXCLUDED."value", "updatedAt" = now()`,
+    [JSON.stringify(state)],
+  );
+}
+
+async function upsert(client: PoolClient, rows: MlsRow[], syncedAt: Date) {
+  if (rows.length === 0) return;
+  const values: unknown[] = [];
+  const tuples = rows.map((row) => {
+    const start = values.length;
+    for (const column of COLUMNS) values.push(row[column]);
+    values.push(syncedAt);
+    const slots = COLUMNS.map((_, i) => `$${start + i + 1}`);
+    slots.push(`$${start + COLUMNS.length + 1}`);
+    return `(${slots.join(", ")})`;
+  });
+  const columnList = [...COLUMNS, "syncedAt"].map((c) => `"${c}"`).join(", ");
+  const updates = [...COLUMNS.slice(1), "syncedAt"].map((c) => `"${c}" = EXCLUDED."${c}"`).join(", ");
+  await client.query(
+    `INSERT INTO "MlsListing" (${columnList}) VALUES ${tuples.join(", ")}
+     ON CONFLICT ("listingKey") DO UPDATE SET ${updates}`,
+    values,
+  );
+}
+
+async function fillOfficeNames(client: PoolClient, deadline: number) {
+  // Brokerage names are required on every listing; look up any we have not seen yet.
+  const { rows } = await client.query<{ officeKey: string }>(
+    `SELECT DISTINCT l."officeKey" FROM "MlsListing" l
+     LEFT JOIN "MlsOffice" o ON o."officeKey" = l."officeKey"
+     WHERE l."officeKey" <> '' AND o."officeKey" IS NULL LIMIT 40`,
+  );
+  for (const { officeKey } of rows) {
+    if (Date.now() > deadline) break;
+    try {
+      const page = await ddfGet<Record<string, unknown>>(officeUrl(officeKey));
+      const office = page.value[0];
+      const name = typeof office?.OfficeName === "string" ? office.OfficeName.trim() : "";
+      await client.query(
+        `INSERT INTO "MlsOffice" ("officeKey", "name", "updatedAt") VALUES ($1, $2, now())
+         ON CONFLICT ("officeKey") DO UPDATE SET "name" = EXCLUDED."name", "updatedAt" = now()`,
+        [officeKey, name],
+      );
+    } catch (error) {
+      console.error("DDF office lookup failed:", officeKey, error);
+      break;
+    }
+  }
+  await client.query(
+    `UPDATE "MlsListing" l SET "officeName" = o."name" FROM "MlsOffice" o
+     WHERE o."officeKey" = l."officeKey" AND o."name" <> '' AND l."officeName" <> o."name"`,
+  );
+}
+
+export async function getSyncState(): Promise<SyncState & { configured: boolean }> {
+  const client = await mlsPool.connect();
+  try {
+    const state = await readState(client);
+    const { rows } = await client.query<{ n: string }>(`SELECT count(*)::text AS n FROM "MlsListing"`);
+    return { ...state, listings: Number(rows[0]?.n ?? 0), configured: ddfConfigured() };
+  } finally {
+    client.release();
+  }
+}
+
+export async function runSync({ budgetMs = 45_000, force = false } = {}) {
+  if (!ddfConfigured()) return { ok: false, result: "DDF_USERNAME / DDF_PASSWORD not set" };
+
+  const started = Date.now();
+  const deadline = started + budgetMs;
+  const client = await mlsPool.connect();
+  const { rows: lock } = await client.query<{ ok: boolean }>(
+    `SELECT pg_try_advisory_lock($1) AS ok`,
+    [LOCK_ID],
+  );
+  if (!lock[0]?.ok) {
+    client.release();
+    return { ok: true, result: "Another sync is already running" };
+  }
+
+  let state = await readState(client);
+  try {
+    if (!force && state.lastRunAt && state.mode === "idle" && started - Date.parse(state.lastRunAt) < MIN_GAP_MS) {
+      return { ok: true, result: "Checked recently, skipping" };
+    }
+
+    const now = new Date(started);
+    const fullDue = !state.lastFullAt || started - Date.parse(state.lastFullAt) > FULL_EVERY_MS;
+    if (state.mode === "idle") {
+      if (fullDue) {
+        state = { ...state, mode: "full", runStartedAt: now.toISOString(), nextLink: propertyUrl() };
+      } else {
+        const since = new Date(Date.parse(state.lastUpdateAt ?? state.lastFullAt ?? now.toISOString()) - 10 * 60 * 1000);
+        state = { ...state, mode: "update", runStartedAt: now.toISOString(), nextLink: propertyUrl({ modifiedSince: since }) };
+      }
+    }
+
+    let pages = 0;
+    let saved = 0;
+    const syncedAt = new Date(state.runStartedAt ?? now.toISOString());
+    while (state.nextLink && Date.now() < deadline) {
+      const page = await ddfGet<DdfProperty>(state.nextLink);
+      const rows = page.value.map(mapProperty).filter((r): r is MlsRow => r !== null);
+      await upsert(client, rows, syncedAt);
+      saved += rows.length;
+      pages += 1;
+      state.nextLink = page["@odata.nextLink"] || undefined;
+      await writeState(client, { ...state, lastRunAt: new Date().toISOString() });
+    }
+
+    let finished = "";
+    if (!state.nextLink) {
+      if (state.mode === "full") {
+        // Everything still in the feed was touched during this full run; the rest has sold or expired.
+        const { rowCount } = await client.query(`DELETE FROM "MlsListing" WHERE "syncedAt" < $1`, [syncedAt]);
+        finished = `full refresh done, removed ${rowCount ?? 0} off-market`;
+        state = { ...state, mode: "idle", lastFullAt: syncedAt.toISOString(), lastUpdateAt: syncedAt.toISOString() };
+      } else {
+        finished = "update done";
+        state = { ...state, mode: "idle", lastUpdateAt: syncedAt.toISOString() };
+      }
+      state.runStartedAt = undefined;
+    }
+
+    await fillOfficeNames(client, deadline + 8_000);
+
+    const result = `${saved} listings saved from ${pages} page(s)${finished ? `; ${finished}` : "; will continue next run"}`;
+    state = { ...state, lastRunAt: new Date().toISOString(), lastError: undefined, lastResult: result };
+    await writeState(client, state);
+    return { ok: true, result };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("MLS sync failed:", message);
+    await writeState(client, { ...state, lastRunAt: new Date().toISOString(), lastError: message.slice(0, 500) });
+    return { ok: false, result: message };
+  } finally {
+    await client.query(`SELECT pg_advisory_unlock($1)`, [LOCK_ID]).catch(() => undefined);
+    client.release();
+  }
+}
