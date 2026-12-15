@@ -48,3 +48,55 @@ model Testimonial {
   published Boolean  @default(true)
   createdAt DateTime @default(now())
 }
+
+// MLS® listings imported daily from the CREA DDF® National Shared Pool feed.
+// Written by lib/mls/sync.ts (plain SQL), read by the /homes pages.
+model MlsListing {
+  listingKey    String    @id
+  mlsNumber     String    @default("")
+  status        String    @default("")
+  price         Int       @default(0)
+  address       String    @default("")
+  city          String    @default("")
+  province      String    @default("")
+  postalCode    String    @default("")
+  community     String    @default("")
+  propertyType  String    @default("")
+  structureType String    @default("")
+  beds          Int       @default(0)
+  baths         Int       @default(0)
+  halfBaths     Int       @default(0)
+  sqft          Int       @default(0)
+  lotSize       String    @default("")
+  yearBuilt     Int       @default(0)
+  taxes         Int       @default(0)
+  parking       String    @default("")
+  latitude      Float?
+  longitude     Float?
+  remarks       String    @default("")
+  photos        String    @default("[]")
+  listingUrl    String    @default("")
+  officeKey     String    @default("")
+  officeName    String    @default("")
+  listedAt      DateTime?
+  modifiedAt    DateTime?
+  syncedAt      DateTime  @default(now())
+
+  @@index([city])
+  @@index([price])
+  @@index([listedAt])
+}
+
+// Brokerage names for listing attribution, cached from the DDF® Office feed.
+model MlsOffice {
+  officeKey String   @id
+  name      String   @default("")
+  updatedAt DateTime @default(now())
+}
+
+// Progress of the DDF® import (one JSON row), so it can resume across runs.
+model MlsSyncState {
+  id        String   @id
+  value     String   @default("{}")
+  updatedAt DateTime @default(now())
+}
