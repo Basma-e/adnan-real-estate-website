@@ -4,9 +4,16 @@ import { notFound, unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { LeadForm } from "@/components/lead-form";
 import { ListingPhoto, listingFactItems } from "@/components/listing-card";
+import { ShowingRequest } from "@/components/showing-request";
 import { formatPrice, formatStatus } from "@/lib/format";
 import { getListingBySlug, isDevelopmentSite, type Listing } from "@/lib/listings";
-import { buttonLine, eyebrowClass, focusRingOnNavy, listingsDatabaseMessage, shell } from "@/lib/site";
+import {
+  buttonLine,
+  eyebrowClass,
+  focusRingOnNavy,
+  listingsDatabaseMessage,
+  shell,
+} from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -30,11 +37,7 @@ export async function generateMetadata({
   }
 }
 
-export default function ListingPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default function ListingPage({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <Suspense fallback={<p className={`${shell} py-16 text-sm text-muted`}>Loading listing</p>}>
       <ListingDetail params={params} />
@@ -78,6 +81,8 @@ async function ListingDetail({ params }: { params: Promise<{ slug: string }> }) 
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
   const subject = isDevelopmentSite(listing) ? "site" : "home";
+  const canBook = listing.status !== "sold";
+  const showingLabel = listing.address.trim() || listing.title;
 
   return (
     <article className={`${shell} py-16 sm:py-24`}>
@@ -90,16 +95,26 @@ async function ListingDetail({ params }: { params: Promise<{ slug: string }> }) 
         <p className="text-2xl font-medium text-navy">{formatPrice(listing.price)}</p>
       </div>
       {place ? <p className="mt-3 text-base text-muted">{place}</p> : null}
-      {listing.realtorUrl.trim() ? (
-        <a
-          href={listing.realtorUrl.trim()}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`mt-6 inline-flex min-h-12 items-center justify-center border border-gold bg-navy px-6 text-sm font-semibold text-white ${focusRingOnNavy}`}
-        >
-          View on REALTOR.ca
-        </a>
-      ) : null}
+      <div className="mt-6 flex flex-wrap gap-3">
+        {canBook ? (
+          <a
+            href="#book-showing"
+            className={`inline-flex min-h-12 items-center justify-center border border-gold bg-gold px-6 text-sm font-semibold tracking-[0.14em] text-navy uppercase ${focusRingOnNavy}`}
+          >
+            Book a showing
+          </a>
+        ) : null}
+        {listing.realtorUrl.trim() ? (
+          <a
+            href={listing.realtorUrl.trim()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`inline-flex min-h-12 items-center justify-center border border-gold bg-navy px-6 text-sm font-semibold text-white ${focusRingOnNavy}`}
+          >
+            View on REALTOR.ca
+          </a>
+        ) : null}
+      </div>
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.8fr)] lg:items-start">
         <div>
@@ -158,13 +173,35 @@ async function ListingDetail({ params }: { params: Promise<{ slug: string }> }) 
           </Link>
         </div>
 
-        <aside className="border border-line p-5 lg:sticky lg:top-28">
-          <LeadForm
-            type="listing"
-            listingSlug={listing.slug}
-            legend={`Ask about this ${subject}`}
-            submitLabel="Send inquiry"
-          />
+        <aside
+          id="book-showing"
+          className="grid gap-6 border border-line bg-white p-5 lg:sticky lg:top-28"
+        >
+          {canBook ? (
+            <>
+              <ShowingRequest listingSlug={listing.slug} listingLabel={showingLabel} />
+              <details className="border-t border-line pt-5">
+                <summary className="cursor-pointer text-sm font-medium text-navy">
+                  Just have a question?
+                </summary>
+                <div className="mt-5">
+                  <LeadForm
+                    type="listing"
+                    listingSlug={listing.slug}
+                    legend={`Ask about this ${subject}`}
+                    submitLabel="Send question"
+                  />
+                </div>
+              </details>
+            </>
+          ) : (
+            <LeadForm
+              type="listing"
+              listingSlug={listing.slug}
+              legend={`Ask about this ${subject}`}
+              submitLabel="Send inquiry"
+            />
+          )}
         </aside>
       </div>
     </article>
