@@ -102,7 +102,6 @@ export function ShowingRequest({
             altDate: get("altDate"),
             altTime: get("altTime"),
             preapproval: get("preapproval"),
-            hasAgent: get("hasAgent") === "yes",
           },
         }),
       });
@@ -268,29 +267,18 @@ export function ShowingRequest({
         </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-        <div>
-          <label htmlFor={`${formId}-pre`} className={labelClass}>
-            Mortgage pre-approval
-          </label>
-          <select id={`${formId}-pre`} name="preapproval" className={fieldClass} defaultValue="">
-            <option value="">Prefer not to say</option>
-            {PREAPPROVAL.map((p) => (
-              <option key={p.value} value={p.value}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor={`${formId}-agent`} className={labelClass}>
-            Working with an agent?
-          </label>
-          <select id={`${formId}-agent`} name="hasAgent" className={fieldClass} defaultValue="no">
-            <option value="no">No</option>
-            <option value="yes">Yes</option>
-          </select>
-        </div>
+      <div>
+        <label htmlFor={`${formId}-pre`} className={labelClass}>
+          Mortgage pre-approval
+        </label>
+        <select id={`${formId}-pre`} name="preapproval" className={fieldClass} defaultValue="">
+          <option value="">Prefer not to say</option>
+          {PREAPPROVAL.map((p) => (
+            <option key={p.value} value={p.value}>
+              {p.label}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div>
