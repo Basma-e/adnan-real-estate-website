@@ -181,7 +181,16 @@ export async function runSync({ budgetMs = 45_000, force = false } = {}) {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     console.error("MLS sync failed:", message);
-    await writeState(client, { ...state, lastRunAt: new Date().toISOString(), lastError: message.slice(0, 500) });
+    // A rejected query (400) will never succeed on retry: drop it so the next run builds a fresh one.
+    const restart = /DDF request failed \(400\)/.test(message)
+      ? { mode: "idle" as const, nextLink: undefined, runStartedAt: undefined }
+      : {};
+    await writeState(client, {
+      ...state,
+      ...restart,
+      lastRunAt: new Date().toISOString(),
+      lastError: message.slice(0, 500),
+    });
     return { ok: false, result: message };
   } finally {
     await client.query(`SELECT pg_advisory_unlock($1)`, [LOCK_ID]).catch(() => undefined);
