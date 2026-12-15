@@ -96,10 +96,8 @@ function quote(value: string) {
 }
 
 export function propertyUrl({ modifiedSince }: { modifiedSince?: Date } = {}) {
-  const cities = syncCities()
-    .map((c) => `City eq ${quote(c)}`)
-    .join(" or ");
-  const parts = [`(${cities})`];
+  // One "in" list keeps the query small (CREA rejects long "or" chains).
+  const parts = [`City in (${syncCities().map(quote).join(",")})`];
   if (modifiedSince) parts.push(`ModificationTimestamp gt ${modifiedSince.toISOString()}`);
   const params = new URLSearchParams({
     $filter: parts.join(" and "),
