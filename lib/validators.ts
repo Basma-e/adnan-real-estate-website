@@ -54,8 +54,18 @@ export const testimonialPatchSchema = testimonialWriteSchema.partial().refine((v
   return Object.values(value).some((item) => item !== undefined);
 }, "Provide at least one field to update");
 
+export const showingSchema = z.object({
+  listing: z.string().trim().max(200).optional().default(""),
+  date: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a day for the showing"),
+  time: z.enum(["morning", "afternoon", "evening"]),
+  altDate: z.string().trim().max(10).optional().default(""),
+  altTime: z.string().trim().max(12).optional().default(""),
+  preapproval: z.string().trim().max(12).optional().default(""),
+  hasAgent: z.boolean().optional().default(false),
+});
+
 export const leadSchema = z.object({
-  type: z.enum(["contact", "valuation", "listing", "buyer"]),
+  type: z.enum(["contact", "valuation", "listing", "buyer", "showing"]),
   name: z.string().trim().min(2).max(80),
   email: z.string().trim().email("Enter a valid email address"),
   phone: z.string().trim().max(30).optional().default(""),
@@ -63,7 +73,10 @@ export const leadSchema = z.object({
   address: z.string().trim().max(200).optional().default(""),
   listingSlug: z.string().trim().max(120).optional().default(""),
   company: z.string().optional(),
+  showing: showingSchema.optional(),
 });
+
+export type Lead = z.infer<typeof leadSchema>;
 
 export function firstZodError(error: z.ZodError) {
   return error.issues[0]?.message ?? "Invalid input";
