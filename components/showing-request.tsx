@@ -150,7 +150,7 @@ export function ShowingRequest({
     <form
       onSubmit={onSubmit}
       noValidate
-      className="relative grid gap-5"
+      className="relative grid min-w-0 gap-5"
       aria-labelledby={`${formId}-legend`}
     >
       <div>
@@ -166,7 +166,7 @@ export function ShowingRequest({
         <legend className={labelClass}>Day</legend>
         <div className="mt-2 flex gap-2 overflow-x-auto pb-1" role="radiogroup">
           {days.map((d, index) => (
-            <label key={d.value} className="shrink-0">
+            <label key={d.value} className="relative shrink-0">
               <input
                 type="radio"
                 name="date"
@@ -187,7 +187,7 @@ export function ShowingRequest({
         <legend className={labelClass}>Time</legend>
         <div className="mt-2 grid grid-cols-3 gap-2">
           {TIMES.map((t) => (
-            <label key={t.value}>
+            <label key={t.value} className="relative">
               <input type="radio" name="time" value={t.value} className="peer sr-only" />
               <span className={`${chip} border-line bg-white text-ink`}>
                 <span className="font-medium">{t.label}</span>
