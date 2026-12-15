@@ -35,6 +35,12 @@ export async function POST(request: Request) {
     if (!lead.phone) {
       return Response.json({ error: "Add a phone number so I can confirm the time." }, { status: 400 });
     }
+    if (!lead.showing.preapproval) {
+      return Response.json(
+        { error: "Let me know where you are with mortgage pre-approval." },
+        { status: 400 },
+      );
+    }
     lead.message = [...showingSummary(lead.showing), lead.message].filter(Boolean).join("\n");
   }
   if (lead.type === "valuation" && lead.address.length === 0) {
