@@ -2,23 +2,22 @@
 // as a contact with a phone alert. Runs on the server after the lead is saved here,
 // so a CRM hiccup never stops the form from working or the email from sending.
 
+import { formatShowingDay } from "@/lib/showing";
+import type { Lead } from "@/lib/validators";
+
 const DEFAULT_CRM_LEAD_URL = "https://iyoxsqagvcifklopfyfx.supabase.co/functions/v1/lead";
 
-type CrmLead = {
-  type: "contact" | "valuation" | "listing" | "buyer";
-  name: string;
-  email: string;
-  phone: string;
-  message: string;
-  address: string;
-  listingSlug: string;
-};
+type CrmLead = Pick<
+  Lead,
+  "type" | "name" | "email" | "phone" | "message" | "address" | "listingSlug" | "showing"
+>;
 
 const SOURCES: Record<CrmLead["type"], string> = {
   contact: "Website",
   valuation: "Website: home value",
   listing: "Website: listing",
   buyer: "Website: buyer",
+  showing: "Website: showing",
 };
 
 function buildMessage(lead: CrmLead) {
@@ -30,7 +29,7 @@ function buildMessage(lead: CrmLead) {
     lines.push(`Address: ${lead.address}`);
   }
   if (lead.type === "listing" && lead.listingSlug) {
-    lines.push(`Asked about listing: ${lead.listingSlug}`);
+    lines.push(`Asked about home: ${lead.listingSlug}`);
   }
   if (lead.type === "buyer") lines.push("Buyer inquiry.");
   if (lead.message) lines.push(lead.message);
@@ -42,7 +41,9 @@ export async function sendLeadToCrm(lead: CrmLead) {
   if (process.env.CRM_LEAD_URL?.trim() === "off") return;
 
   const page =
-    lead.type === "listing" && lead.listingSlug ? `/listings/${lead.listingSlug}` : `/${lead.type}`;
+    (lead.type === "listing" || lead.type === "showing") && lead.listingSlug
+      ? `/listings/${lead.listingSlug}`
+      : `/${lead.type}`;
 
   try {
     const response = await fetch(url, {
@@ -55,6 +56,13 @@ export async function sendLeadToCrm(lead: CrmLead) {
         message: buildMessage(lead),
         source: SOURCES[lead.type],
         page,
+        // Showing requests also become a to-do in the CRM, due today.
+        task: lead.showing
+          ? {
+              title: `Confirm showing: ${lead.name}${lead.showing.listing ? `, ${lead.showing.listing}` : ""}`,
+              notes: `Wants ${formatShowingDay(lead.showing.date)} (${lead.showing.time}). Call or text ${lead.phone} to confirm, then book it.`,
+            }
+          : undefined,
       }),
       signal: AbortSignal.timeout(5000),
     });
