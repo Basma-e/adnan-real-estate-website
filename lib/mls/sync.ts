@@ -7,7 +7,7 @@
 // A database lock makes overlapping calls skip instead of doubling up.
 
 import type { PoolClient } from "pg";
-import { ddfConfigured, ddfGet, officeUrl, propertyUrl } from "@/lib/mls/ddf";
+import { ddfConfigured, ddfGet, fetchOfficeName, propertyUrl } from "@/lib/mls/ddf";
 import { mapProperty, type DdfProperty, type MlsRow } from "@/lib/mls/map";
 import { mlsPool } from "@/lib/mls/pool";
 
@@ -24,6 +24,7 @@ export type SyncState = {
   lastRunAt?: string;
   lastError?: string;
   lastResult?: string;
+  lastOfficeError?: string;
   listings?: number;
 };
 
@@ -74,32 +75,31 @@ async function upsert(client: PoolClient, rows: MlsRow[], syncedAt: Date) {
 }
 
 async function fillOfficeNames(client: PoolClient, deadline: number) {
-  // Brokerage names are required on every listing; look up any we have not seen yet.
+  // Brokerage names must show on every listing; look up any we have not seen yet,
+  // and retry blank ones every 6 hours.
   const { rows } = await client.query<{ officeKey: string }>(
     `SELECT DISTINCT l."officeKey" FROM "MlsListing" l
      LEFT JOIN "MlsOffice" o ON o."officeKey" = l."officeKey"
-     WHERE l."officeKey" <> '' AND o."officeKey" IS NULL LIMIT 40`,
+     WHERE l."officeKey" <> ''
+       AND (o."officeKey" IS NULL OR (o."name" = '' AND o."updatedAt" < now() - interval '6 hours'))
+     LIMIT 60`,
   );
+  let lastError = "";
   for (const { officeKey } of rows) {
     if (Date.now() > deadline) break;
-    try {
-      const page = await ddfGet<Record<string, unknown>>(officeUrl(officeKey));
-      const office = page.value[0];
-      const name = typeof office?.OfficeName === "string" ? office.OfficeName.trim() : "";
-      await client.query(
-        `INSERT INTO "MlsOffice" ("officeKey", "name", "updatedAt") VALUES ($1, $2, now())
-         ON CONFLICT ("officeKey") DO UPDATE SET "name" = EXCLUDED."name", "updatedAt" = now()`,
-        [officeKey, name],
-      );
-    } catch (error) {
-      console.error("DDF office lookup failed:", officeKey, error);
-      break;
-    }
+    const { name, error } = await fetchOfficeName(officeKey);
+    if (error) lastError = error;
+    await client.query(
+      `INSERT INTO "MlsOffice" ("officeKey", "name", "updatedAt") VALUES ($1, $2, now())
+       ON CONFLICT ("officeKey") DO UPDATE SET "name" = EXCLUDED."name", "updatedAt" = now()`,
+      [officeKey, name],
+    );
   }
   await client.query(
     `UPDATE "MlsListing" l SET "officeName" = o."name" FROM "MlsOffice" o
      WHERE o."officeKey" = l."officeKey" AND o."name" <> '' AND l."officeName" <> o."name"`,
   );
+  return lastError;
 }
 
 export async function getSyncState(): Promise<SyncState & { configured: boolean }> {
@@ -145,6 +145,8 @@ export async function runSync({ budgetMs = 45_000, force = false } = {}) {
       }
     }
 
+    const officeError = await fillOfficeNames(client, started + 12_000);
+
     let pages = 0;
     let saved = 0;
     const syncedAt = new Date(state.runStartedAt ?? now.toISOString());
@@ -172,10 +174,16 @@ export async function runSync({ budgetMs = 45_000, force = false } = {}) {
       state.runStartedAt = undefined;
     }
 
-    await fillOfficeNames(client, deadline + 8_000);
+    await fillOfficeNames(client, deadline + 5_000);
 
     const result = `${saved} listings saved from ${pages} page(s)${finished ? `; ${finished}` : "; will continue next run"}`;
-    state = { ...state, lastRunAt: new Date().toISOString(), lastError: undefined, lastResult: result };
+    state = {
+      ...state,
+      lastRunAt: new Date().toISOString(),
+      lastError: undefined,
+      lastResult: result,
+      lastOfficeError: officeError || undefined,
+    };
     await writeState(client, state);
     return { ok: true, result };
   } catch (error) {
