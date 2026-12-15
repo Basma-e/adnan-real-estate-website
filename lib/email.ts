@@ -29,7 +29,10 @@ export async function sendLeadEmail(lead: LeadEmail) {
       from,
       to,
       replyTo: lead.email,
-      subject: `New ${lead.type} lead from ${lead.name}`,
+      subject:
+        lead.type === "showing"
+          ? `Showing request from ${lead.name}`
+          : `New ${lead.type} lead from ${lead.name}`,
       text: [
         `Type: ${lead.type}`,
         `Name: ${lead.name}`,
