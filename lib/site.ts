@@ -21,7 +21,8 @@ export const listingsDatabaseMessage =
   "Listings will appear after the database is connected.";
 
 export const navLinks = [
-  { href: "/listings", label: "Listings" },
+  { href: "/homes", label: "Search homes" },
+  { href: "/listings", label: "My listings" },
   { href: "/buy", label: "Buy" },
   { href: "/sell", label: "Sell" },
   { href: "/areas", label: "Areas" },
