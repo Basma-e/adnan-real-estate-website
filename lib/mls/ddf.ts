@@ -108,7 +108,27 @@ export function propertyUrl({ modifiedSince }: { modifiedSince?: Date } = {}) {
   return `${DDF_BASE}/Property?${params.toString().replace(/\+/g, "%20")}`;
 }
 
-export function officeUrl(officeKey: string) {
+export function officeUrls(officeKey: string) {
   const params = new URLSearchParams({ $filter: `OfficeKey eq ${quote(officeKey)}` });
-  return `${DDF_BASE}/Office?${params.toString().replace(/\+/g, "%20")}`;
+  return [
+    `${DDF_BASE}/Office(${encodeURIComponent(quote(officeKey))})`,
+    `${DDF_BASE}/Office?${params.toString().replace(/\+/g, "%20")}`,
+  ];
+}
+
+// Reads a brokerage name from either a single Office record or an OData list.
+export async function fetchOfficeName(officeKey: string) {
+  let lastError = "";
+  for (const url of officeUrls(officeKey)) {
+    try {
+      const body = (await ddfGet<Record<string, unknown>>(url)) as unknown as Record<string, unknown>;
+      const record = (Array.isArray(body.value) ? body.value[0] : body) as Record<string, unknown> | undefined;
+      const name = record?.OfficeName ?? record?.OfficeNameFull ?? record?.Name;
+      if (typeof name === "string" && name.trim()) return { name: name.trim(), error: "" };
+      lastError = `no OfficeName field (fields: ${Object.keys(record ?? {}).slice(0, 12).join(", ")})`;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message.slice(0, 200) : String(error);
+    }
+  }
+  return { name: "", error: lastError };
 }
