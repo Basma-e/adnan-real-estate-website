@@ -175,7 +175,7 @@ async function ListingDetail({ params }: { params: Promise<{ slug: string }> }) 
 
         <aside
           id="book-showing"
-          className="grid gap-6 border border-line bg-white p-5 lg:sticky lg:top-28"
+          className="grid min-w-0 gap-6 border border-line bg-white p-5 lg:sticky lg:top-28"
         >
           {canBook ? (
             <>
