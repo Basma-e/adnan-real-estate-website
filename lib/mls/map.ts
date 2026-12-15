@@ -92,14 +92,26 @@ export function photoList(media: DdfMedia[] | null | undefined) {
     .slice(0, 40);
 }
 
+// Some feeds repeat the direction ("Crescent NW NW"); keep one.
+function tidyAddress(value: string) {
+  return value.replace(/\b(NW|NE|SW|SE|N|S|E|W)(\s+\1)+\b/gi, "$1").replace(/\s{2,}/g, " ").trim();
+}
+
+function community(p: DdfProperty) {
+  for (const value of [text(p.SubdivisionName, 120), text(p.CityRegion, 120)]) {
+    if (value && !/^(none|n\/a|na|-|unknown)$/i.test(value)) return value;
+  }
+  return "";
+}
+
 function streetAddress(p: DdfProperty) {
   const unparsed = text(p.UnparsedAddress, 200);
-  if (unparsed) return unparsed;
+  if (unparsed) return tidyAddress(unparsed);
   const unit = text(p.UnitNumber, 20);
   const street = [text(p.StreetNumber, 20), text(p.StreetName, 80), text(p.StreetSuffix, 20), text(p.StreetDirSuffix, 10)]
     .filter(Boolean)
     .join(" ");
-  return unit && street ? `${unit} ${street}` : street;
+  return tidyAddress(unit && street ? `${unit} ${street}` : street);
 }
 
 export function mapProperty(p: DdfProperty): MlsRow | null {
@@ -116,7 +128,7 @@ export function mapProperty(p: DdfProperty): MlsRow | null {
     city: text(p.City, 80),
     province: text(p.StateOrProvince, 40),
     postalCode: text(p.PostalCode, 12),
-    community: text(p.SubdivisionName, 120) || text(p.CityRegion, 120),
+    community: community(p),
     propertyType: text(p.PropertySubType, 80),
     structureType: text(p.StructureType, 120),
     beds: int(p.BedroomsTotal),
