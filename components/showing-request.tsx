@@ -79,6 +79,11 @@ export function ShowingRequest({
       setErrorMessage("Pick a day and a time that works for you.");
       return;
     }
+    if (!get("preapproval")) {
+      setStatus("error");
+      setErrorMessage("Let me know where you are with mortgage pre-approval.");
+      return;
+    }
 
     setStatus("pending");
     setErrorMessage("");
@@ -271,8 +276,16 @@ export function ShowingRequest({
         <label htmlFor={`${formId}-pre`} className={labelClass}>
           Mortgage pre-approval
         </label>
-        <select id={`${formId}-pre`} name="preapproval" className={fieldClass} defaultValue="">
-          <option value="">Prefer not to say</option>
+        <select
+          id={`${formId}-pre`}
+          name="preapproval"
+          required
+          className={fieldClass}
+          defaultValue=""
+        >
+          <option value="" disabled>
+            Choose one
+          </option>
           {PREAPPROVAL.map((p) => (
             <option key={p.value} value={p.value}>
               {p.label}
