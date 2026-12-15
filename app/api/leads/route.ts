@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { sendLeadToCrm } from "@/lib/crm";
 import { sendLeadEmail } from "@/lib/email";
 import { firstZodError, leadSchema } from "@/lib/validators";
 
@@ -50,6 +51,6 @@ export async function POST(request: Request) {
     return Response.json({ error: "Could not save the lead" }, { status: 500 });
   }
 
-  await sendLeadEmail(lead);
+  await Promise.all([sendLeadEmail(lead), sendLeadToCrm(lead)]);
   return Response.json({ ok: true }, { status: 201 });
 }
