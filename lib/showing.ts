@@ -36,8 +36,5 @@ export function showingSummary(showing: Showing) {
   }
   if (showing.preapproval)
     lines.push(PREAPPROVAL_LABELS[showing.preapproval] ?? showing.preapproval);
-  lines.push(
-    showing.hasAgent ? "Says they ARE working with another agent" : "Not working with an agent",
-  );
   return lines;
 }
