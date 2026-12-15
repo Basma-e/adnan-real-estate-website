@@ -40,8 +40,9 @@ export async function sendLeadToCrm(lead: CrmLead) {
   const url = process.env.CRM_LEAD_URL?.trim() || DEFAULT_CRM_LEAD_URL;
   if (process.env.CRM_LEAD_URL?.trim() === "off") return;
 
-  const page =
-    (lead.type === "listing" || lead.type === "showing") && lead.listingSlug
+  const page = lead.listingSlug.startsWith("mls-")
+    ? `/homes/${lead.listingSlug.slice(4)}`
+    : (lead.type === "listing" || lead.type === "showing") && lead.listingSlug
       ? `/listings/${lead.listingSlug}`
       : `/${lead.type}`;
 
