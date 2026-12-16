@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/logo";
-import { buttonOnNavy, focusRingOnNavy, navLinks, shell } from "@/lib/site";
+import { BookCallButton } from "@/components/site-modals";
+import { focusRing, navLinks, site } from "@/lib/site";
 
 function isActive(pathname: string | null, href: string) {
   if (!pathname) return false;
@@ -19,6 +20,9 @@ export function Header() {
 export function HeaderFallback() {
   return <HeaderBar pathname={null} />;
 }
+
+const callButton =
+  "btn-lift min-h-11 items-center justify-center rounded-full bg-navy px-5 font-heading text-sm font-bold whitespace-nowrap text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy";
 
 function HeaderBar({ pathname }: { pathname: string | null }) {
   const [open, setOpen] = useState(false);
@@ -37,77 +41,94 @@ function HeaderBar({ pathname }: { pathname: string | null }) {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 bg-navy text-white">
-      <div className={`${shell} flex items-center justify-between gap-4 py-3`}>
+    <header className="sticky top-0 z-40 border-b border-line/80 bg-ivory/90 backdrop-blur-md supports-[backdrop-filter]:bg-ivory/80">
+      <div className="mx-auto flex w-full max-w-[90rem] items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-8 lg:px-10">
         <Logo />
-        <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary">
-          {navLinks.map((link) => (
-            <NavLink
-              key={link.href}
-              href={link.href}
-              label={link.label}
-              active={isActive(pathname, link.href)}
-            />
-          ))}
-        </nav>
-        <button
-          type="button"
-          className={`inline-flex min-h-11 items-center px-2 text-xs font-medium tracking-[0.18em] text-white uppercase lg:hidden ${focusRingOnNavy}`}
-          aria-expanded={open}
-          aria-controls="mobile-navigation"
-          onClick={() => setOpen((value) => !value)}
+        <nav
+          aria-label="Primary"
+          className="hidden items-center gap-1 rounded-full border border-line bg-white p-1.5 xl:flex"
         >
-          {open ? "Close" : "Menu"}
-        </button>
+          {navLinks.map((link) => {
+            const active = isActive(pathname, link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={active ? "page" : undefined}
+                className={`rounded-full px-4 py-2.5 font-heading text-sm font-semibold whitespace-nowrap transition ${focusRing} ${
+                  active ? "bg-navy text-white" : "text-navy hover:bg-mist"
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="flex items-center gap-3">
+          <a
+            href={site.phoneHref}
+            className={`hidden font-heading text-sm font-semibold whitespace-nowrap text-navy 2xl:inline ${focusRing}`}
+          >
+            {site.phoneDisplay}
+          </a>
+          <BookCallButton className={`${callButton} hidden sm:inline-flex`}>
+            Book a call
+          </BookCallButton>
+          <button
+            type="button"
+            className={`inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 font-heading text-sm font-bold text-navy xl:hidden ${focusRing}`}
+            aria-expanded={open}
+            aria-controls="mobile-navigation"
+            onClick={() => setOpen((value) => !value)}
+          >
+            <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true">
+              {open ? (
+                <path d="M3 0 15 12M15 0 3 12" stroke="currentColor" strokeWidth="1.8" />
+              ) : (
+                <path d="M0 1h18M0 6h18M0 11h18" stroke="currentColor" strokeWidth="1.8" />
+              )}
+            </svg>
+            {open ? "Close" : "Menu"}
+          </button>
+        </div>
       </div>
       <nav
         id="mobile-navigation"
         aria-label="Mobile"
         hidden={!open}
-        className="border-t border-white/25 lg:hidden"
+        className="max-h-[calc(100dvh_-_4.5rem)] overflow-y-auto border-t border-line xl:hidden"
       >
-        <ul className={`${shell} flex flex-col gap-1 py-4`}>
-          {navLinks.map((link) => (
-            <li key={link.href}>
-              <Link
-                href={link.href}
-                aria-current={isActive(pathname, link.href) ? "page" : undefined}
-                className={`flex min-h-11 items-center text-sm font-medium tracking-[0.18em] text-white uppercase ${focusRingOnNavy}`}
-                onClick={() => setOpen(false)}
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
-          <li className="pt-3">
-            <Link href="/contact" className={buttonOnNavy} onClick={() => setOpen(false)}>
-              Work with me
-            </Link>
+        <ul className="mx-auto flex w-full max-w-[90rem] flex-col gap-1 px-4 py-4 sm:px-8">
+          {navLinks.map((link) => {
+            const active = isActive(pathname, link.href);
+            return (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-h-12 items-center rounded-2xl px-4 font-heading text-base font-semibold ${focusRing} ${
+                    active ? "bg-navy text-white" : "text-navy hover:bg-mist"
+                  }`}
+                  onClick={() => setOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            );
+          })}
+          <li className="grid gap-2 pt-3 sm:grid-cols-2">
+            <BookCallButton className={`${callButton} inline-flex min-h-12 w-full`}>
+              Book a call
+            </BookCallButton>
+            <a
+              href={site.phoneHref}
+              className={`inline-flex min-h-12 items-center justify-center rounded-full border-2 border-gold font-heading text-sm font-bold text-navy ${focusRing}`}
+            >
+              Call or text {site.phoneDisplay}
+            </a>
           </li>
         </ul>
       </nav>
     </header>
-  );
-}
-
-function NavLink({
-  href,
-  label,
-  active,
-}: {
-  href: string;
-  label: string;
-  active: boolean;
-}) {
-  return (
-    <Link
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className={`text-xs font-medium tracking-[0.18em] text-white uppercase ${focusRingOnNavy} ${
-        active ? "underline decoration-gold decoration-2 underline-offset-8" : ""
-      }`}
-    >
-      {label}
-    </Link>
   );
 }
