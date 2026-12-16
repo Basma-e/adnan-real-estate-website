@@ -66,3 +66,35 @@ body {
   outline: 2px solid #c9a55c;
   outline-offset: 2px;
 }
+
+/* ---------- Motion (calm, and off for anyone who prefers less motion) ---------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.rise { animation: rise 0.8s ease both; }
+.rise-2 { animation: rise 0.8s 0.12s ease both; }
+.rise-3 { animation: rise 0.8s 0.24s ease both; }
+.lift { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.btn-lift { transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease; }
+@media (hover: hover) {
+  .lift:hover { transform: translateY(-6px); box-shadow: 0 20px 44px rgb(20 40 75 / 0.14); }
+  .btn-lift:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgb(20 40 75 / 0.2); }
+}
+.site-modal[open] { animation: rise 0.35s ease both; }
+.site-modal[open]::backdrop { animation: fade 0.25s ease both; }
+.modal-step { animation: fade 0.3s ease both; }
+.marker {
+  background: linear-gradient(180deg, transparent 66%, #c9a55c 66%, #c9a55c 86%, transparent 86%);
+  padding: 0 0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+input[type="range"] { accent-color: #c9a55c; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
