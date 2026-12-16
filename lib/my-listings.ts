@@ -169,6 +169,12 @@ async function getSaved(mlsNumbers: string[]) {
   return saved;
 }
 
+/** "Rosenthal (Edmonton)", "Edmonton" -> "Rosenthal, Edmonton" */
+function placeOf(l: { community: string; city: string }) {
+  const area = l.community.replace(/\s*\([^)]*\)\s*$/, "").trim();
+  return [area, l.city].filter((part, i, all) => part && all.indexOf(part) === i).join(", ");
+}
+
 function factsFrom(listing: { beds: number; baths: number; sqft: number }) {
   const parts: string[] = [];
   if (listing.beds > 0) parts.push(`${listing.beds} bd`);
@@ -222,7 +228,7 @@ export async function getMyListings(): Promise<{
       status: pendingMls.has(l.mlsNumber.toUpperCase()) ? "Pending" : "For sale",
       side: "listing",
       street: tidyAddress(l.address).street,
-      place: [l.community, l.city].filter(Boolean).join(", "),
+      place: placeOf(l),
       price: l.price || null,
       facts: factsFrom(l),
       photo: l.photos[0] ?? null,
@@ -247,7 +253,7 @@ export async function getMyListings(): Promise<{
       status: "Sold",
       side: deal.side,
       street: copy ? tidyAddress(copy.address).street : tidy.street,
-      place: copy ? [copy.community, copy.city].filter(Boolean).join(", ") : tidy.place,
+      place: copy ? placeOf(copy) : tidy.place,
       price: null,
       facts: copy ? factsFrom(copy) : page ? factsFrom(page) : "",
       photo,
