@@ -19,7 +19,9 @@ export async function GET(request: Request) {
       lastResult: state.lastResult ?? null,
       lastError: state.lastError ?? null,
       lastOfficeError: state.lastOfficeError ?? null,
+      lastMemberError: state.lastMemberError ?? null,
       offices: await officeCounts(),
+      myListings: await myListingCounts(),
     });
   }
   const result = await runSync({ budgetMs: 45_000 });
@@ -33,4 +35,17 @@ async function officeCounts() {
             (SELECT count(*)::int FROM "MlsListing" WHERE "officeName" <> '') AS "listingsNamed"`,
   );
   return rows[0];
+}
+
+async function myListingCounts() {
+  try {
+    const { rows } = await mlsPool.query<{ members: number; named: number; saved: number }>(
+      `SELECT (SELECT count(*)::int FROM "MlsMember") AS members,
+              (SELECT count(*)::int FROM "MlsMember" WHERE "name" <> '') AS named,
+              (SELECT count(*)::int FROM "MyListing") AS saved`,
+    );
+    return rows[0];
+  } catch {
+    return null;
+  }
 }

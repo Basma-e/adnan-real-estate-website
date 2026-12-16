@@ -132,3 +132,29 @@ export async function fetchOfficeName(officeKey: string) {
   }
   return { name: "", error: lastError };
 }
+
+// Reads a REALTOR®'s name from a Member record (used to find Adnan's own listings).
+export async function fetchMemberName(memberKey: string) {
+  const params = new URLSearchParams({ $filter: `MemberKey eq ${quote(memberKey)}` });
+  const urls = [
+    `${DDF_BASE}/Member(${encodeURIComponent(quote(memberKey))})`,
+    `${DDF_BASE}/Member?${params.toString().replace(/\+/g, "%20")}`,
+  ];
+  let lastError = "";
+  for (const url of urls) {
+    try {
+      const body = (await ddfGet<Record<string, unknown>>(url)) as unknown as Record<string, unknown>;
+      const record = (Array.isArray(body.value) ? body.value[0] : body) as Record<string, unknown> | undefined;
+      const full = record?.MemberFullName;
+      const parts = [record?.MemberFirstName, record?.MemberLastName].filter(
+        (v): v is string => typeof v === "string" && v.trim() !== "",
+      );
+      const name = typeof full === "string" && full.trim() ? full.trim() : parts.join(" ").trim();
+      if (name) return { name, error: "" };
+      lastError = `no member name (fields: ${Object.keys(record ?? {}).slice(0, 12).join(", ")})`;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message.slice(0, 200) : String(error);
+    }
+  }
+  return { name: "", error: lastError };
+}

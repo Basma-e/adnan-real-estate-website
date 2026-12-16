@@ -43,9 +43,9 @@ export type MlsFilters = {
 
 export const PAGE_SIZE = 24;
 
-type Row = Omit<MlsListing, "photos"> & { photos: string };
+export type Row = Omit<MlsListing, "photos"> & { photos: string };
 
-function toListing(row: Row): MlsListing {
+export function toListing(row: Row): MlsListing {
   let photos: string[] = [];
   try {
     const parsed = JSON.parse(row.photos) as unknown;
@@ -56,7 +56,7 @@ function toListing(row: Row): MlsListing {
   return { ...row, photos };
 }
 
-const SELECT = `SELECT "listingKey", "mlsNumber", "status", "price", "address", "city", "province",
+export const SELECT = `SELECT "listingKey", "mlsNumber", "status", "price", "address", "city", "province",
   "postalCode", "community", "propertyType", "structureType", "beds", "baths", "halfBaths", "sqft",
   "lotSize", "yearBuilt", "taxes", "parking", "latitude", "longitude", "remarks", "photos",
   "listingUrl", "officeName", "listedAt" FROM "MlsListing"`;

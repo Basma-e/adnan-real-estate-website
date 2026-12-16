@@ -7,8 +7,9 @@
 // A database lock makes overlapping calls skip instead of doubling up.
 
 import type { PoolClient } from "pg";
-import { ddfConfigured, ddfGet, fetchOfficeName, propertyUrl } from "@/lib/mls/ddf";
+import { ddfConfigured, ddfGet, fetchMemberName, fetchOfficeName, propertyUrl } from "@/lib/mls/ddf";
 import { mapProperty, type DdfProperty, type MlsRow } from "@/lib/mls/map";
+import { myAgentNames } from "@/lib/mls/agent";
 import { mlsPool } from "@/lib/mls/pool";
 
 const LOCK_ID = 774_210_031;
@@ -25,6 +26,7 @@ export type SyncState = {
   lastError?: string;
   lastResult?: string;
   lastOfficeError?: string;
+  lastMemberError?: string;
   listings?: number;
 };
 
@@ -32,8 +34,10 @@ const COLUMNS: (keyof MlsRow)[] = [
   "listingKey", "mlsNumber", "status", "price", "address", "city", "province", "postalCode",
   "community", "propertyType", "structureType", "beds", "baths", "halfBaths", "sqft", "lotSize",
   "yearBuilt", "taxes", "parking", "latitude", "longitude", "remarks", "photos", "listingUrl",
-  "officeKey", "listedAt", "modifiedAt",
+  "agentKeys", "officeKey", "listedAt", "modifiedAt",
 ];
+
+
 
 async function readState(client: PoolClient): Promise<SyncState> {
   const { rows } = await client.query<{ value: string }>(
@@ -100,6 +104,48 @@ async function fillOfficeNames(client: PoolClient, deadline: number) {
      WHERE o."officeKey" = l."officeKey" AND o."name" <> '' AND l."officeName" <> o."name"`,
   );
   return lastError;
+}
+
+async function fillMemberNames(client: PoolClient, deadline: number) {
+  // Only Sable Realty listings matter here, which keeps lookups to a handful.
+  const { rows } = await client.query<{ key: string }>(
+    `SELECT DISTINCT k AS key FROM (
+       SELECT unnest(string_to_array(trim(both '|' from "agentKeys"), '|')) AS k
+       FROM "MlsListing" WHERE "agentKeys" <> '' AND "officeName" ILIKE '%sable%'
+     ) t
+     LEFT JOIN "MlsMember" m ON m."memberKey" = t.k
+     WHERE t.k <> '' AND (m."memberKey" IS NULL OR (m."name" = '' AND m."updatedAt" < now() - interval '6 hours'))
+     LIMIT 40`,
+  );
+  let lastError = "";
+  for (const { key } of rows) {
+    if (Date.now() > deadline) break;
+    const { name, error } = await fetchMemberName(key);
+    if (error) lastError = error;
+    await client.query(
+      `INSERT INTO "MlsMember" ("memberKey", "name", "updatedAt") VALUES ($1, $2, now())
+       ON CONFLICT ("memberKey") DO UPDATE SET "name" = EXCLUDED."name", "updatedAt" = now()`,
+      [key, name],
+    );
+  }
+  return lastError;
+}
+
+// Saves a copy of each of Adnan's current listings, so it can still show (as sold) after it leaves the feed.
+async function saveMyListings(client: PoolClient) {
+  const names = myAgentNames();
+  if (names.length === 0) return;
+  await client.query(
+    `INSERT INTO "MyListing" ("listingKey", "mlsNumber", "data", "firstSeen", "lastSeen")
+     SELECT l."listingKey", l."mlsNumber", row_to_json(l)::text, now(), now()
+     FROM "MlsListing" l
+     WHERE EXISTS (
+       SELECT 1 FROM "MlsMember" m
+       WHERE lower(m."name") = ANY($1) AND l."agentKeys" LIKE '%|' || m."memberKey" || '|%'
+     )
+     ON CONFLICT ("listingKey") DO UPDATE SET "mlsNumber" = EXCLUDED."mlsNumber", "data" = EXCLUDED."data", "lastSeen" = now()`,
+    [names],
+  );
 }
 
 export async function getSyncState(): Promise<SyncState & { configured: boolean }> {
@@ -175,6 +221,8 @@ export async function runSync({ budgetMs = 45_000, force = false } = {}) {
     }
 
     await fillOfficeNames(client, deadline + 5_000);
+    const memberError = await fillMemberNames(client, deadline + 8_000);
+    await saveMyListings(client);
 
     const result = `${saved} listings saved from ${pages} page(s)${finished ? `; ${finished}` : "; will continue next run"}`;
     state = {
@@ -183,6 +231,7 @@ export async function runSync({ budgetMs = 45_000, force = false } = {}) {
       lastError: undefined,
       lastResult: result,
       lastOfficeError: officeError || undefined,
+      lastMemberError: memberError || undefined,
     };
     await writeState(client, state);
     return { ok: true, result };

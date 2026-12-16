@@ -1,98 +1,102 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { unstable_rethrow } from "next/navigation";
-import { ListingCard } from "@/components/listing-card";
-import { ListingFilters } from "@/components/listing-filters";
-import { queryValue } from "@/lib/format";
-import { getListingCities, getPublishedListings } from "@/lib/listings";
-import type { Listing, ListingFilters as Filters } from "@/lib/listings";
-import { eyebrowClass, listingsDatabaseMessage, shell, site } from "@/lib/site";
+import { MyListingCard } from "@/components/my-listing-card";
+import { BookCallButton, HomeValueButton } from "@/components/site-modals";
+import { getMyListings } from "@/lib/my-listings";
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Listings",
-  description: `Homes Adnan publishes in ${site.city}.`,
+  title: "My listings & recent sales",
+  description: `Homes ${site.agentName}, REALTOR® with ${site.brokerage}, has for sale now and has recently sold in Edmonton.`,
 };
 
-export default function ListingsPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+const wrap = "mx-auto w-full max-w-[90rem] px-4 sm:px-8 lg:px-10";
+const eyebrow = "font-heading text-xs font-bold tracking-[0.2em] text-muted uppercase";
+
+export default function ListingsPage() {
   return (
-    <div className={`${shell} py-16 sm:py-24`}>
-      <p className={eyebrowClass}>Listings</p>
-      <div className="mt-4 h-px w-12 bg-cyan" aria-hidden="true" />
-      <h1 className="mt-4 text-4xl font-medium tracking-tight text-navy sm:text-5xl">
-        Published homes
-      </h1>
-      <Suspense fallback={<p className="mt-10 text-sm text-muted">Loading listings</p>}>
-        <ListingResults searchParams={searchParams} />
+    <>
+      <section className={`${wrap} pt-10 pb-6 sm:pt-14`}>
+        <p className={`rise ${eyebrow}`}>Listings &amp; recent sales</p>
+        <h1 className="rise mt-3 font-heading text-4xl leading-tight font-extrabold tracking-tight text-navy sm:text-6xl">
+          Homes I&apos;m representing
+        </h1>
+        <p className="rise-2 mt-4 max-w-2xl text-lg leading-8 text-ink/85">
+          My current listings and the homes I&apos;ve helped clients sell and buy this year. This
+          page updates itself as homes list and sell.
+        </p>
+      </section>
+      <Suspense fallback={<p className={`${wrap} py-16 text-muted`}>Loading homes…</p>}>
+        <Results />
       </Suspense>
-    </div>
+      <section className="bg-navy text-white">
+        <div
+          className={`${wrap} flex flex-col items-start gap-6 py-14 lg:flex-row lg:items-center lg:justify-between`}
+        >
+          <div className="max-w-2xl">
+            <h2 className="font-heading text-3xl font-extrabold tracking-tight">
+              Thinking of selling?
+            </h2>
+            <p className="mt-3 text-lg leading-8 text-white/85">
+              Get an instant price range for your home, then a full report from me.
+            </p>
+          </div>
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <HomeValueButton className="btn-lift min-h-14 rounded-full bg-gold px-8 font-heading text-base font-bold text-navy">
+              What&apos;s my home worth?
+            </HomeValueButton>
+            <BookCallButton
+              topic="selling"
+              className="btn-lift min-h-14 rounded-full border-2 border-white/80 px-8 font-heading text-base font-bold text-white"
+            >
+              Book a call
+            </BookCallButton>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
 
-async function ListingResults({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const params = await searchParams;
-  const filters: Filters = {};
-  const city = queryValue(params.city);
-  const status = queryValue(params.status);
-  const beds = queryValue(params.beds);
-  const maxPrice = queryValue(params.maxPrice);
-  if (city) filters.city = city;
-  if (status) filters.status = status;
-  if (beds) filters.beds = beds;
-  if (maxPrice) filters.maxPrice = maxPrice;
-
-  let listings: Listing[] = [];
-  let cities: string[] = [];
-  let unavailable = false;
-
-  try {
-    listings = (await getPublishedListings(filters)).filter((listing) => listing.published);
-  } catch (error) {
-    unstable_rethrow(error);
-    unavailable = true;
-  }
-
-  try {
-    cities = await getListingCities();
-  } catch (error) {
-    unstable_rethrow(error);
-    cities = [];
-  }
-
-  const hasFilters = Boolean(filters.city || filters.status || filters.beds || filters.maxPrice);
-
+async function Results() {
+  const { forSale, sold } = await getMyListings();
   return (
-    <div className="mt-10">
-      <ListingFilters
-        key={`${filters.city ?? ""}-${filters.status ?? ""}-${filters.beds ?? ""}-${filters.maxPrice ?? ""}`}
-        cities={cities}
-        values={filters}
-      />
-      {listings.length > 0 ? (
-        <ul className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {listings.map((listing) => (
-            <li key={listing.id}>
-              <ListingCard listing={listing} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className="mt-10 border border-line bg-mist p-6">
-          <p className="text-base leading-7 text-ink">
-            {hasFilters ? "No homes match these filters." : "No published homes yet."}
+    <div className={`${wrap} flex flex-col gap-16 pt-8 pb-20`}>
+      <section aria-labelledby="for-sale">
+        <h2
+          id="for-sale"
+          className="mb-6 font-heading text-2xl font-extrabold text-navy sm:text-3xl"
+        >
+          For sale now
+        </h2>
+        {forSale.length > 0 ? (
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {forSale.map((card) => (
+              <li key={card.id} className="lift rounded-[1.75rem]">
+                <MyListingCard card={card} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="rounded-3xl border border-line bg-white p-6 text-base text-muted">
+            No homes listed right now. New listings show up here automatically.
           </p>
-          {unavailable ? (
-            <p className="mt-2 text-sm leading-6 text-muted">{listingsDatabaseMessage}</p>
-          ) : null}
-        </div>
-      )}
+        )}
+      </section>
+      {sold.length > 0 ? (
+        <section aria-labelledby="sold">
+          <h2 id="sold" className="mb-6 font-heading text-2xl font-extrabold text-navy sm:text-3xl">
+            Recently sold
+          </h2>
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {sold.map((card) => (
+              <li key={card.id} className="lift rounded-[1.75rem]">
+                <MyListingCard card={card} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

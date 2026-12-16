@@ -5,10 +5,10 @@ import { unstable_rethrow } from "next/navigation";
 import { BudgetSlider } from "@/components/home/budget-slider";
 import { ListingTabs } from "@/components/home/listing-tabs";
 import { MovePaths } from "@/components/home/move-paths";
-import { ListingCard } from "@/components/listing-card";
+import { MyListingCard } from "@/components/my-listing-card";
 import { MortgageCalculator } from "@/components/mortgage-calculator";
 import { BookCallButton, HomeValueButton } from "@/components/site-modals";
-import { getPublishedListings, type Listing } from "@/lib/listings";
+import { getMyListings, type MyListingCard as MyListingCardData } from "@/lib/my-listings";
 import { site } from "@/lib/site";
 
 const wrap = "mx-auto w-full max-w-[90rem] px-4 sm:px-8 lg:px-10";
@@ -141,21 +141,23 @@ export default function HomePage() {
 }
 
 async function HomeListings() {
-  let listings: Listing[] = [];
+  let forSale: MyListingCardData[] = [];
+  let sold: MyListingCardData[] = [];
   try {
-    listings = (await getPublishedListings()).filter((listing) => listing.beds > 0);
+    ({ forSale, sold } = await getMyListings());
   } catch (error) {
     unstable_rethrow(error);
   }
 
-  const card = (listing: Listing) => (
-    <li key={listing.id} className="lift rounded-[1.75rem]">
-      <ListingCard listing={listing} />
+  const card = (item: MyListingCardData) => (
+    <li key={item.id} className="lift rounded-[1.75rem]">
+      <MyListingCard card={item} />
     </li>
   );
-  const sale = listings.filter((l) => l.status !== "sold");
-  const sold = listings.filter((l) => l.status === "sold");
-  const all = [...sale.slice(0, 3), ...sold.slice(0, 3)];
+  const all = [
+    ...forSale.slice(0, 3),
+    ...sold.slice(0, Math.max(3, 6 - Math.min(forSale.length, 3))),
+  ].slice(0, 6);
 
   return (
     <section className={`${wrap} py-20 sm:py-24`}>
@@ -176,7 +178,7 @@ async function HomeListings() {
       <ListingTabs
         groups={{
           all: all.map(card),
-          sale: sale.slice(0, 6).map(card),
+          sale: forSale.slice(0, 6).map(card),
           sold: sold.slice(0, 6).map(card),
         }}
       />

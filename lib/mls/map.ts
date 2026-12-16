@@ -38,6 +38,7 @@ export type MlsRow = {
   remarks: string;
   photos: string;
   listingUrl: string;
+  agentKeys: string;
   officeKey: string;
   listedAt: Date | null;
   modifiedAt: Date | null;
@@ -144,8 +145,17 @@ export function mapProperty(p: DdfProperty): MlsRow | null {
     remarks: text(p.PublicRemarks, 6000),
     photos: JSON.stringify(photoList(p.Media)),
     listingUrl: stripUtm(text(p.ListingURL, 500)),
+    // Listing agent and co-listing agent, stored as "|key1|key2|" so one LIKE finds either.
+    agentKeys: agentKeys(p),
     officeKey: text(p.ListOfficeKey, 60),
     listedAt: date(p.OriginalEntryTimestamp),
     modifiedAt: date(p.ModificationTimestamp),
   };
+}
+
+function agentKeys(p: DdfProperty) {
+  const keys = [p.ListAgentKey, p.CoListAgentKey]
+    .map((value) => (typeof value === "string" || typeof value === "number" ? String(value).trim() : ""))
+    .filter(Boolean);
+  return keys.length ? `|${keys.join("|")}|` : "";
 }
