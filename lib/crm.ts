@@ -9,7 +9,7 @@ const DEFAULT_CRM_LEAD_URL = "https://iyoxsqagvcifklopfyfx.supabase.co/functions
 
 type CrmLead = Pick<
   Lead,
-  "type" | "name" | "email" | "phone" | "message" | "address" | "listingSlug" | "showing"
+  "type" | "name" | "email" | "phone" | "message" | "address" | "listingSlug" | "showing" | "call"
 >;
 
 const SOURCES: Record<CrmLead["type"], string> = {
@@ -18,6 +18,7 @@ const SOURCES: Record<CrmLead["type"], string> = {
   listing: "Website: listing",
   buyer: "Website: buyer",
   showing: "Website: showing",
+  call: "Website: call",
 };
 
 function buildMessage(lead: CrmLead) {
@@ -63,7 +64,12 @@ export async function sendLeadToCrm(lead: CrmLead) {
               title: `Confirm showing: ${lead.name}${lead.showing.listing ? `, ${lead.showing.listing}` : ""}`,
               notes: `Wants ${formatShowingDay(lead.showing.date)} (${lead.showing.time}). Call or text ${lead.phone} to confirm, then book it.`,
             }
-          : undefined,
+          : lead.call
+            ? {
+                title: `Call back: ${lead.name}`,
+                notes: `Asked for a call ${formatShowingDay(lead.call.date)} (${lead.call.time}) about ${lead.call.topic.replace("-", " ")}. Phone: ${lead.phone}.`,
+              }
+            : undefined,
       }),
       signal: AbortSignal.timeout(5000),
     });
