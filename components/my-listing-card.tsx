@@ -40,11 +40,13 @@ export function MyListingCard({ card }: { card: Card }) {
             </span>
           </span>
         )}
-        <span
-          className={`absolute top-4 left-4 rounded-full px-3.5 py-1.5 font-heading text-xs font-extrabold tracking-[0.12em] uppercase shadow-sm ${BADGE[card.status]}`}
-        >
-          {card.status}
-        </span>
+        {card.photo ? (
+          <span
+            className={`absolute top-4 left-4 rounded-full px-3.5 py-1.5 font-heading text-xs font-extrabold tracking-[0.12em] uppercase shadow-sm ${BADGE[card.status]}`}
+          >
+            {card.status}
+          </span>
+        ) : null}
       </span>
       <span className="flex flex-1 flex-col gap-1.5 p-6">
         <span className="font-heading text-xs font-bold tracking-[0.16em] text-muted uppercase">
