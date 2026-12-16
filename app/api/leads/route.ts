@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { sendLeadToCrm } from "@/lib/crm";
 import { sendLeadEmail } from "@/lib/email";
-import { showingSummary } from "@/lib/showing";
+import { callSummary, showingSummary } from "@/lib/showing";
 import { firstZodError, leadSchema } from "@/lib/validators";
 
 export async function POST(request: Request) {
@@ -42,6 +42,15 @@ export async function POST(request: Request) {
       );
     }
     lead.message = [...showingSummary(lead.showing), lead.message].filter(Boolean).join("\n");
+  }
+  if (lead.type === "call") {
+    if (!lead.call) {
+      return Response.json({ error: "Pick a day and time for the call." }, { status: 400 });
+    }
+    if (!lead.phone) {
+      return Response.json({ error: "Add a phone number so I can call you." }, { status: 400 });
+    }
+    lead.message = [...callSummary(lead.call), lead.message].filter(Boolean).join("\n");
   }
   if (lead.type === "valuation" && lead.address.length === 0) {
     return Response.json(
