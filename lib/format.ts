@@ -1,15 +1,12 @@
 export function formatPrice(value: number) {
   if (!Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(value);
+  // Canadian dollars, written the way Canadians read them: $450,000
+  return `$${new Intl.NumberFormat("en-CA", { maximumFractionDigits: 0 }).format(value)}`;
 }
 
 export function formatNumber(value: number) {
   if (!Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat("en-US").format(value);
+  return new Intl.NumberFormat("en-CA").format(value);
 }
 
 export function formatCount(value: number) {
