@@ -112,7 +112,10 @@ async function getDeals(): Promise<Deal[]> {
   }
 }
 
-async function getMyMlsRows(extraAddressKeys: string[]): Promise<MlsListing[]> {
+async function getMyMlsRows(
+  extraAddressKeys: string[],
+  crmMlsNumbers: string[],
+): Promise<MlsListing[]> {
   const names = myAgentNames();
   const result = await mlsPool.query<Row>(
     `${SELECT} l WHERE EXISTS (
@@ -122,6 +125,16 @@ async function getMyMlsRows(extraAddressKeys: string[]): Promise<MlsListing[]> {
     [names],
   );
   const rows = result.rows.map(toListing);
+
+  // Listings Adnan tracks in his CRM (matched by MLS® number).
+  if (crmMlsNumbers.length > 0) {
+    const found = await mlsPool.query<Row>(`${SELECT} l WHERE upper("mlsNumber") = ANY($1)`, [
+      crmMlsNumbers,
+    ]);
+    for (const row of found.rows.map(toListing)) {
+      if (!rows.some((r) => r.listingKey === row.listingKey)) rows.push(row);
+    }
+  }
 
   // Homes Adnan added in the admin that are live in the feed (covers the first day, before agent names load).
   for (const key of extraAddressKeys) {
@@ -185,7 +198,14 @@ export async function getMyListings(): Promise<{
     const adminActive = admin
       .filter((l) => l.status !== "sold")
       .map((l) => addressKey(l.address || l.title));
-    [live, saved] = await Promise.all([getMyMlsRows(adminActive), getSaved([...doneMls])]);
+    const crmActive = deals
+      .filter((d) => d.side === "listing" && (d.status === "active" || d.status === "conditional"))
+      .map((d) => d.mlsNumber)
+      .filter(Boolean);
+    [live, saved] = await Promise.all([
+      getMyMlsRows(adminActive, crmActive),
+      getSaved([...doneMls]),
+    ]);
   } catch (error) {
     console.error("My listings lookup failed:", error);
   }
