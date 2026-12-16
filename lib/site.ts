@@ -25,7 +25,7 @@ export const navLinks = [
   { href: "/listings", label: "My listings" },
   { href: "/buy", label: "Buy" },
   { href: "/sell", label: "Sell" },
-  { href: "/areas", label: "Areas" },
+  { href: "/areas", label: "Neighbourhoods" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ] as const;
@@ -52,13 +52,13 @@ export const focusRing =
 export const focusRingOnNavy =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
-export const buttonCyan = `inline-flex min-h-12 items-center justify-center border border-gold bg-navy px-6 text-sm font-semibold tracking-[0.14em] text-white uppercase ${focusRingOnNavy}`;
+export const buttonCyan = `btn-lift inline-flex min-h-12 items-center justify-center rounded-full bg-navy px-7 font-heading text-sm font-bold text-white ${focusRing}`;
 
-export const buttonOnNavy = `inline-flex min-h-12 items-center justify-center border border-gold px-6 text-sm font-semibold tracking-[0.14em] text-white uppercase ${focusRingOnNavy}`;
+export const buttonOnNavy = `btn-lift inline-flex min-h-12 items-center justify-center rounded-full border-2 border-gold px-7 font-heading text-sm font-bold text-white ${focusRingOnNavy}`;
 
-export const buttonLine = `inline-flex min-h-12 items-center justify-center border border-navy px-6 text-sm font-semibold tracking-[0.14em] text-navy uppercase ${focusRing}`;
+export const buttonLine = `btn-lift inline-flex min-h-12 items-center justify-center rounded-full border-2 border-gold px-7 font-heading text-sm font-bold text-navy ${focusRing}`;
 
-export const fieldClass = `mt-2 w-full border border-line bg-white px-3 py-3 text-base text-ink ${focusRing}`;
+export const fieldClass = `mt-2 w-full rounded-2xl border border-line bg-white px-4 py-3 text-base text-ink ${focusRing}`;
 
 export const labelClass =
   "text-xs font-medium tracking-[0.16em] text-navy uppercase";
