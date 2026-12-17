@@ -7,7 +7,7 @@ import { site } from "@/lib/site";
 
 const wrap = "mx-auto w-full max-w-[90rem] px-4 sm:px-8 lg:px-10";
 const eyebrow =
-  "flex items-center gap-3 font-heading text-xs font-bold tracking-[0.28em] uppercase";
+  "flex items-center gap-3 font-heading text-xs font-medium tracking-[0.35em] uppercase";
 
 const PATHS = [
   {
@@ -72,20 +72,20 @@ export default function HomePage() {
               <span className="h-px w-10 bg-gold" aria-hidden="true" />
               Edmonton real estate
             </p>
-            <h1 className="rise text-balance font-heading text-[2.75rem] leading-[1.02] font-extrabold tracking-[-0.03em] sm:text-6xl xl:text-[5.25rem]">
-              Move with a <span className="text-gold">plan,</span>
+            <h1 className="rise text-balance font-heading text-[2.75rem] leading-[1.02] font-light tracking-[-0.02em] sm:text-6xl xl:text-[5.25rem]">
+              Refined guidance.
               <br />
-              <span className="font-light text-white/90">not a guess.</span>
+              <span className="font-medium text-gold">Honest numbers.</span>
             </h1>
             <p className="rise-2 max-w-xl text-lg leading-8 text-white/85 sm:text-xl">
-              Buying, selling or moving up, I&apos;ll give you honest numbers and a clear next step,
-              in Edmonton and the surrounding area.
+              Thoughtful representation for buyers and sellers across Edmonton and the surrounding
+              area.
             </p>
             <div className="rise-2 flex flex-col gap-3 sm:flex-row">
-              <BookCallButton className="btn-lift min-h-14 rounded-full bg-gold px-9 font-heading text-base font-bold text-navy shadow-[0_10px_30px_rgb(201_165_92/0.35)]">
+              <BookCallButton className="btn-lift min-h-14 rounded-full bg-gold px-9 font-heading text-sm font-semibold tracking-[0.18em] uppercase text-navy shadow-[0_10px_30px_rgb(201_165_92/0.35)]">
                 Book a call
               </BookCallButton>
-              <HomeValueButton className="btn-lift min-h-14 rounded-full border border-white/45 px-8 font-heading text-base font-bold text-white hover:bg-white/10">
+              <HomeValueButton className="btn-lift min-h-14 rounded-full border border-white/45 px-8 font-heading text-sm font-semibold tracking-[0.18em] uppercase text-white hover:bg-white/10">
                 What&apos;s my home worth?
               </HomeValueButton>
             </div>
@@ -130,22 +130,30 @@ export default function HomePage() {
         <div className="flex max-w-2xl flex-col gap-5">
           <p className={`${eyebrow} text-muted`}>
             <span className="h-px w-10 bg-gold" aria-hidden="true" />
-            Hi, I&apos;m Adnan
+            About Adnan
           </p>
-          <h2 className="text-balance font-heading text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">
-            Your Edmonton REALTOR®, and your neighbour.
+          <h2 className="text-balance font-heading text-3xl font-light tracking-[-0.01em] text-navy sm:text-4xl">
+            A REALTOR® who treats your move <span className="font-medium">like his own.</span>
           </h2>
           <p className="text-lg leading-8 text-ink/80">
-            I&apos;ve been a licensed REALTOR® with {site.brokerage} since 2021, with a Bachelor of
-            Commerce in Marketing and Finance. I live in Chambery in northwest Edmonton, and I help
-            people buy, sell and move up across the city and surrounding area, with honest advice
-            every step of the way.
+            Real estate is one of the biggest financial decisions you&apos;ll make. It deserves
+            careful guidance and honest numbers, on either side of the table.
+          </p>
+          <p className="text-lg leading-8 text-ink/80">
+            I&apos;m Adnan Shaben, a licensed REALTOR® with {site.brokerage} since 2021, with a
+            Bachelor of Commerce in Marketing and Finance. I bring a disciplined, numbers-first
+            approach to every transaction, and my clients know me for two things: I care, and
+            I&apos;m honest.
+          </p>
+          <p className="text-lg leading-8 text-ink/80">
+            You&apos;ll get straight answers, a calm plan and careful negotiation on your behalf,
+            from the first conversation to closing day.
           </p>
           <ul className="flex flex-wrap gap-2">
             {["Licensed since 2021", "B.Com · Marketing & Finance"].map((fact) => (
               <li
                 key={fact}
-                className="rounded-full border border-gold/50 bg-white px-4 py-2 font-heading text-sm font-semibold text-navy"
+                className="rounded-full border border-gold/50 bg-white px-4 py-2 font-heading text-xs font-semibold tracking-[0.12em] text-navy uppercase"
               >
                 {fact}
               </li>
@@ -167,7 +175,7 @@ export default function HomePage() {
             <span className="h-px w-10 bg-gold" aria-hidden="true" />
             How can I help?
           </p>
-          <h2 className="mt-4 mb-10 text-balance font-heading text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">
+          <h2 className="mt-4 mb-10 text-balance font-heading text-3xl font-light tracking-[-0.01em] text-navy sm:text-4xl">
             Wherever you are in your move, start here.
           </h2>
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -189,7 +197,7 @@ export default function HomePage() {
                     className="absolute inset-0 -z-10 bg-gradient-to-t from-navy via-navy/45 to-navy/5"
                   />
                   <span className="flex flex-col gap-2 p-6">
-                    <span className="flex items-center justify-between font-heading text-2xl font-extrabold">
+                    <span className="flex items-center justify-between font-heading text-2xl font-normal">
                       {p.title}
                       <span
                         aria-hidden="true"
@@ -213,20 +221,20 @@ export default function HomePage() {
         <div
           className={`${wrap} relative flex flex-col items-center gap-6 py-20 text-center sm:py-24`}
         >
-          <h2 className="max-w-3xl text-balance font-heading text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">
-            Let&apos;s talk about your <span className="text-gold">next move.</span>
+          <h2 className="max-w-3xl text-balance font-heading text-4xl leading-tight font-light tracking-[-0.01em] sm:text-5xl">
+            Let&apos;s talk about your <span className="font-medium text-gold">next move.</span>
           </h2>
           <p className="max-w-xl text-lg leading-8 text-white/80">
             A quick 15-minute call. No pressure and no obligation, just a clear plan and honest
             answers.
           </p>
           <div className="flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
-            <BookCallButton className="btn-lift min-h-14 rounded-full bg-gold px-10 font-heading text-base font-bold text-navy shadow-[0_10px_30px_rgb(201_165_92/0.35)]">
+            <BookCallButton className="btn-lift min-h-14 rounded-full bg-gold px-10 font-heading text-sm font-semibold tracking-[0.18em] uppercase text-navy shadow-[0_10px_30px_rgb(201_165_92/0.35)]">
               Book a call
             </BookCallButton>
             <a
               href={site.phoneHref}
-              className="inline-flex min-h-14 items-center justify-center rounded-full border border-white/45 px-8 font-heading text-base font-bold text-white hover:bg-white/10"
+              className="inline-flex min-h-14 items-center justify-center rounded-full border border-white/45 px-8 font-heading text-sm font-semibold tracking-[0.18em] uppercase text-white hover:bg-white/10"
             >
               Call or text {site.phoneDisplay}
             </a>

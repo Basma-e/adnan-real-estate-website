@@ -151,10 +151,10 @@ function Affordability() {
         className="flex min-w-0 flex-col gap-4 rounded-[1.75rem] bg-navy p-6 text-white sm:p-8"
         aria-live="polite"
       >
-        <p className="font-heading text-xs font-bold tracking-[0.2em] text-white/80 uppercase">
+        <p className="font-heading text-xs font-medium tracking-[0.3em] text-white/80 uppercase">
           You could shop up to about
         </p>
-        <p className="font-heading text-5xl font-extrabold tracking-tight">
+        <p className="font-heading text-5xl font-medium tracking-tight">
           {result.price > 0 ? formatPrice(result.price) : "—"}
         </p>
         {result.actual ? (
@@ -219,7 +219,7 @@ function CashToClose() {
           className="flex items-baseline justify-between gap-4 font-heading font-bold text-navy"
         >
           <span className="text-sm">Home price</span>
-          <span className="text-2xl font-extrabold tracking-tight">{formatPrice(price)}</span>
+          <span className="text-2xl font-medium tracking-tight">{formatPrice(price)}</span>
         </label>
         <input
           id="cash-price"
@@ -274,12 +274,10 @@ function CashToClose() {
         className="flex min-w-0 flex-col gap-4 rounded-[1.75rem] bg-navy p-6 text-white sm:p-8"
         aria-live="polite"
       >
-        <p className="font-heading text-xs font-bold tracking-[0.2em] text-white/80 uppercase">
+        <p className="font-heading text-xs font-medium tracking-[0.3em] text-white/80 uppercase">
           Cash you&apos;ll need
         </p>
-        <p className="font-heading text-5xl font-extrabold tracking-tight">
-          {formatPrice(r.total)}
-        </p>
+        <p className="font-heading text-5xl font-medium tracking-tight">{formatPrice(r.total)}</p>
         <dl className="grid gap-2.5 border-t border-gold/50 pt-4 text-base">
           <div className="flex justify-between gap-4">
             <dt>Down payment</dt>

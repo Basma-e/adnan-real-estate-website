@@ -144,10 +144,10 @@ export function BuyerSteps() {
         )}
       </div>
       <div className="p-6 sm:p-9">
-        <p className="font-heading text-xs font-bold tracking-[0.2em] text-muted uppercase">
+        <p className="font-heading text-xs font-medium tracking-[0.3em] text-muted uppercase">
           Step {active + 1} of {STEPS.length} · {step.time}
         </p>
-        <h3 className="mt-2 font-heading text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
+        <h3 className="mt-2 font-heading text-2xl font-light tracking-[-0.01em] text-navy sm:text-3xl">
           {step.title}
         </h3>
         <p className="mt-4 text-lg leading-8 text-ink/85">{step.intro}</p>

@@ -16,8 +16,8 @@ export const metadata: Metadata = {
 };
 
 const wrap = "mx-auto w-full max-w-[90rem] px-4 sm:px-8 lg:px-10";
-const eyebrow = "font-heading text-xs font-bold tracking-[0.2em] text-muted uppercase";
-const h2 = "text-balance font-heading text-3xl font-extrabold tracking-tight text-navy sm:text-4xl";
+const eyebrow = "font-heading text-xs font-medium tracking-[0.3em] text-muted uppercase";
+const h2 = "text-balance font-heading text-3xl font-light tracking-[-0.01em] text-navy sm:text-4xl";
 
 const PROGRAMS = [
   {
@@ -85,12 +85,12 @@ export default function BuyPage() {
           className={`${wrap} relative grid items-center gap-12 pt-14 pb-20 sm:pt-20 lg:pt-24 lg:pb-28`}
         >
           <div className="flex min-w-0 max-w-3xl flex-col gap-7">
-            <p className="rise flex items-center gap-3 font-heading text-xs font-bold tracking-[0.28em] text-gold uppercase">
+            <p className="rise flex items-center gap-3 font-heading text-xs font-medium tracking-[0.35em] text-gold uppercase">
               <span className="h-px w-10 bg-gold" aria-hidden="true" />
               Buying in Edmonton
             </p>
-            <h1 className="rise font-heading text-[2.7rem] leading-[1.02] font-extrabold tracking-[-0.03em] sm:text-6xl xl:text-[5.25rem]">
-              Buy with a <span className="text-gold">plan,</span>
+            <h1 className="rise font-heading text-[2.7rem] leading-[1.02] font-light tracking-[-0.02em] sm:text-6xl xl:text-[5.25rem]">
+              Buy with a <span className="font-medium text-gold">plan,</span>
               <br />
               <span className="font-light text-white/90">not a guess.</span>
             </h1>
@@ -101,13 +101,13 @@ export default function BuyPage() {
             <div className="rise-2 flex flex-col gap-3 sm:flex-row">
               <BookCallButton
                 topic="buying"
-                className="btn-lift min-h-14 rounded-full bg-gold px-8 font-heading text-base font-bold text-navy shadow-[0_10px_30px_rgb(201_165_92/0.35)]"
+                className="btn-lift min-h-14 rounded-full bg-gold px-8 font-heading text-sm font-semibold tracking-[0.18em] uppercase text-navy shadow-[0_10px_30px_rgb(201_165_92/0.35)]"
               >
                 Book a call
               </BookCallButton>
               <Link
                 href="/homes"
-                className="btn-lift inline-flex min-h-14 items-center justify-center rounded-full border border-white/40 px-8 font-heading text-base font-bold text-white backdrop-blur-sm hover:bg-white/10"
+                className="btn-lift inline-flex min-h-14 items-center justify-center rounded-full border border-white/40 px-8 font-heading text-sm font-semibold tracking-[0.18em] uppercase text-white backdrop-blur-sm hover:bg-white/10"
               >
                 See listings
               </Link>
@@ -177,8 +177,8 @@ export default function BuyPage() {
           />
           <div className="absolute inset-0 flex items-end bg-gradient-to-t from-navy/90 via-navy/30 to-transparent">
             <div className={`${wrap} pb-10 sm:pb-14`}>
-              <p className="max-w-2xl font-heading text-3xl leading-tight font-extrabold text-white sm:text-5xl">
-                Picture the day the keys are <span className="text-gold">yours.</span>
+              <p className="max-w-2xl font-heading text-3xl leading-tight font-light text-white sm:text-5xl">
+                Picture the day the keys are <span className="font-medium text-gold">yours.</span>
               </p>
             </div>
           </div>
@@ -205,12 +205,12 @@ export default function BuyPage() {
       <section id="first-time" className="relative isolate scroll-mt-24 overflow-hidden text-white">
         <SilkShader glow={0.4} />
         <div className={`${wrap} relative py-20 sm:py-28`}>
-          <p className="flex items-center gap-3 font-heading text-xs font-bold tracking-[0.28em] text-gold uppercase">
+          <p className="flex items-center gap-3 font-heading text-xs font-medium tracking-[0.35em] text-gold uppercase">
             <span className="h-px w-10 bg-gold" aria-hidden="true" />
             First-time buyers
           </p>
-          <h2 className="mt-4 mb-10 max-w-3xl text-balance font-heading text-4xl font-extrabold tracking-tight sm:text-5xl">
-            Money you may not know you <span className="text-gold">have</span>
+          <h2 className="mt-4 mb-10 max-w-3xl text-balance font-heading text-4xl font-light tracking-[-0.01em] sm:text-5xl">
+            Money you may not know you <span className="font-medium text-gold">have</span>
           </h2>
           <div className="grid gap-5 md:grid-cols-3">
             {PROGRAMS.map((p) => (
@@ -278,9 +278,7 @@ export default function BuyPage() {
               />
             </span>
             <div>
-              <h2 className="font-heading text-2xl font-extrabold text-navy">
-                Tell me what you want
-              </h2>
+              <h2 className="font-heading text-2xl font-light text-navy">Tell me what you want</h2>
               <p className="text-sm text-muted">Every message comes straight to me.</p>
             </div>
           </div>
@@ -297,15 +295,16 @@ export default function BuyPage() {
         <div
           className={`${wrap} relative flex flex-col items-center gap-6 py-20 text-center sm:py-24`}
         >
-          <h2 className="max-w-3xl text-balance font-heading text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">
-            Your next home starts with a <span className="text-gold">15-minute call.</span>
+          <h2 className="max-w-3xl text-balance font-heading text-4xl leading-tight font-light tracking-[-0.01em] sm:text-5xl">
+            Your next home starts with a{" "}
+            <span className="font-medium text-gold">15-minute call.</span>
           </h2>
           <p className="max-w-xl text-lg leading-8 text-white/80">
             No pressure and no obligation. Just a clear plan and honest answers.
           </p>
           <BookCallButton
             topic="buying"
-            className="btn-lift min-h-14 rounded-full bg-gold px-10 font-heading text-base font-bold text-navy shadow-[0_10px_30px_rgb(201_165_92/0.35)]"
+            className="btn-lift min-h-14 rounded-full bg-gold px-10 font-heading text-sm font-semibold tracking-[0.18em] uppercase text-navy shadow-[0_10px_30px_rgb(201_165_92/0.35)]"
           >
             Book a call
           </BookCallButton>

@@ -392,10 +392,10 @@ export function MortgageCalculator({ initialPrice = 450000 }: { initialPrice?: n
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-gold/25 blur-3xl"
         />
-        <p className="relative font-heading text-xs font-bold tracking-[0.2em] text-gold uppercase">
+        <p className="relative font-heading text-xs font-medium tracking-[0.3em] text-gold uppercase">
           Your mortgage payment · {plan.label.toLowerCase()}
         </p>
-        <p className="relative font-heading text-5xl font-extrabold tracking-tight sm:text-6xl">
+        <p className="relative font-heading text-5xl font-medium tracking-tight sm:text-6xl">
           {formatPrice(plan.payment)}
         </p>
         <p className="relative -mt-1 text-base text-white/80">
