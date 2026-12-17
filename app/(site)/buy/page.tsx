@@ -143,7 +143,7 @@ export default function BuyPage() {
             <div className="absolute -bottom-5 left-1/2 w-[85%] -translate-x-1/2 rounded-2xl border border-white/15 bg-white/10 px-5 py-4 text-center backdrop-blur-xl">
               <p className="font-heading text-sm font-bold">Adnan Shaben</p>
               <p className="text-xs tracking-wide text-white/75">
-                REALTOR® · Sable Realty · Licensed since 2021
+                REALTOR® · Sable Realty
               </p>
             </div>
           </div>
