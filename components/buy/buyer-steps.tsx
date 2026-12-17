@@ -98,6 +98,19 @@ const STEPS = [
 export function BuyerSteps() {
   const [active, setActive] = useState(0);
   const step = STEPS[active];
+
+  // On phones the open step sits under its button, so changing steps moves the
+  // page. Bring the chosen step back into view.
+  function choose(i: number) {
+    setActive(i);
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      requestAnimationFrame(() =>
+        document
+          .getElementById(`buy-step-${i}`)
+          ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      );
+    }
+  }
   const photo = BUY_PHOTOS.steps[active] ?? null;
 
   const panel = (
@@ -178,7 +191,7 @@ export function BuyerSteps() {
           {active < STEPS.length - 1 ? (
             <button
               type="button"
-              onClick={() => setActive(active + 1)}
+              onClick={() => choose(active + 1)}
               className="min-h-12 rounded-full border-2 border-gold px-6 font-heading text-sm font-bold text-navy"
             >
               Next: {STEPS[active + 1].title} →
@@ -195,11 +208,11 @@ export function BuyerSteps() {
         {STEPS.map((s, i) => {
           const on = i === active;
           return (
-            <li key={s.title}>
+            <li key={s.title} id={`buy-step-${i}`} className="scroll-mt-24">
               <button
                 type="button"
                 aria-expanded={on}
-                onClick={() => setActive(i)}
+                onClick={() => choose(i)}
                 className={`flex w-full items-center gap-4 rounded-2xl px-4 py-3.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
                   on ? "bg-navy text-white" : "text-navy hover:bg-white"
                 }`}

@@ -98,3 +98,9 @@ input[type="range"] { accent-color: #c9a55c; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* One branded focus ring for keyboard users wherever a component doesn't set its own */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #c9a55c;
+  outline-offset: 3px;
+}

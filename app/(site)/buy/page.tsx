@@ -77,7 +77,7 @@ export default function BuyPage() {
               priority
             />
             {/* Navy wash keeps the headline readable on every screen size */}
-            <div className="absolute inset-0 bg-navy/55 lg:bg-transparent lg:bg-gradient-to-r lg:from-navy/95 lg:via-navy/55 lg:to-navy/0" />
+            <div className="absolute inset-0 bg-navy/72 lg:bg-transparent lg:bg-gradient-to-r lg:from-navy/95 lg:via-navy/55 lg:to-navy/0" />
             <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-navy/80 to-transparent" />
           </div>
         ) : null}
