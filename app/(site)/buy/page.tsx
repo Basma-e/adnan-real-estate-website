@@ -9,7 +9,7 @@ import { BookCallButton } from "@/components/site-modals";
 export const metadata: Metadata = {
   title: "Buying a home in Edmonton: step-by-step guide",
   description:
-    "A step-by-step guide to buying a home in Edmonton, with Canadian mortgage, affordability and closing cost calculators, from Adnan Shaben, REALTOR® at Sable Realty.",
+    "A step-by-step guide to buying a home in Edmonton, with mortgage, affordability and closing cost calculators, from Adnan Shaben, REALTOR® at Sable Realty.",
 };
 
 const wrap = "mx-auto w-full max-w-[90rem] px-4 sm:px-8 lg:px-10";
@@ -71,8 +71,8 @@ export default function BuyPage() {
             not a guess.
           </h1>
           <p className="rise-2 max-w-xl text-lg leading-8 text-ink/85 sm:text-xl">
-            Seven clear steps from your first call to your keys, with real Canadian numbers along
-            the way. Whether it&apos;s your first home or your next one, I&apos;m with you the whole
+            Seven clear steps from your first call to your keys, with real numbers along the
+            way. Whether it&apos;s your first home or your next one, I&apos;m with you the whole
             way.
           </p>
           <div className="rise-2 flex flex-col gap-3 sm:flex-row">
@@ -144,7 +144,7 @@ export default function BuyPage() {
       <section id="calculators" className={`${wrap} scroll-mt-24 py-16 sm:py-20`}>
         {/* old link target from listing pages */}
         <span id="payment-estimate" className="block -translate-y-24" aria-hidden="true" />
-        <p className={eyebrow}>Canadian calculators</p>
+        <p className={eyebrow}>Calculators</p>
         <h2 className={`mt-3 mb-8 ${h2}`}>Run your numbers</h2>
         <CalculatorSuite />
       </section>

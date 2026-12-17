@@ -102,7 +102,7 @@ export default function HomePage() {
 
       {/* Mortgage calculator */}
       <section className={`${wrap} pb-20 sm:pb-24`}>
-        <p className={eyebrow}>Canadian mortgage calculator</p>
+        <p className={eyebrow}>Mortgage calculator</p>
         <h2 className="mt-3 mb-8 font-heading text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">
           What would my payment be?
         </h2>

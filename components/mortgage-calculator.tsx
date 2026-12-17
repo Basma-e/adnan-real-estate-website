@@ -57,7 +57,7 @@ export function MortgageCalculator({ initialPrice = 450000 }: { initialPrice?: n
   );
 
   const note = result.raisedToMinimum
-    ? `At this price, Canada's minimum down payment is ${formatPrice(minimumDown(price))}.`
+    ? `At this price, the minimum down payment is ${formatPrice(minimumDown(price))}.`
     : result.cmhc > 0
       ? "Under 20% down needs mortgage default insurance (added to your mortgage)."
       : "No mortgage insurance needed at 20% down or more.";

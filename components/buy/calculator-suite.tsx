@@ -196,7 +196,7 @@ function landTitles(value: number) {
 function CashToClose() {
   const [price, setPrice] = useState(450000);
   const [down, setDown] = useState(10);
-  const [lawyer, setLawyer] = useState("1500");
+  const [lawyer, setLawyer] = useState("2000");
   const [inspection, setInspection] = useState("500");
 
   const r = useMemo(() => {
