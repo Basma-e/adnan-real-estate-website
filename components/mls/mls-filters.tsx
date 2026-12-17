@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { MlsFilters as Filters } from "@/lib/mls/queries";
-import { buttonCyan, fieldClass, labelClass } from "@/lib/site";
+import { fieldClass, labelClass } from "@/lib/site";
 
 const PRICES = [
   200000, 250000, 300000, 350000, 400000, 450000, 500000, 600000, 700000, 800000, 1000000, 1500000,
@@ -26,7 +26,7 @@ export function MlsFilters({
       method="get"
       action="/homes"
       aria-label="Search homes"
-      className="grid gap-4 border border-line bg-white p-5 sm:grid-cols-2 lg:grid-cols-6"
+      className="grid gap-4 rounded-[2rem] bg-white p-5 shadow-[0_24px_60px_rgb(20_40_75/0.14)] ring-1 ring-navy/5 sm:grid-cols-2 sm:p-7 lg:grid-cols-6"
     >
       <div className="sm:col-span-2 lg:col-span-6">
         <label htmlFor="mls-q" className={labelClass}>
@@ -140,11 +140,17 @@ export function MlsFilters({
         </select>
       </div>
       <div className="flex flex-wrap items-end gap-3 sm:col-span-2 lg:col-span-6">
-        <button type="submit" className={buttonCyan}>
-          Search
+        <button
+          type="submit"
+          className="btn-lift inline-flex min-h-12 items-center justify-center rounded-full bg-navy px-8 font-heading text-sm font-semibold tracking-[0.16em] text-white uppercase"
+        >
+          Search homes
         </button>
-        <Link href="/homes" className="min-h-12 px-2 py-3 text-sm text-navy underline">
-          Clear
+        <Link
+          href="/homes"
+          className="inline-flex min-h-12 items-center px-2 text-sm text-navy underline decoration-gold underline-offset-4"
+        >
+          Clear filters
         </Link>
       </div>
       <input type="hidden" name="sort" value={values.sort ?? "newest"} />

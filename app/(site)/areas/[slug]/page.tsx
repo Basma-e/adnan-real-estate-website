@@ -96,7 +96,7 @@ async function AreaDetail({ params }: { params: Promise<{ slug: string }> }) {
         <Link href="/areas" className={buttonLine}>
           All areas
         </Link>
-        <Link href="/listings" className={buttonLine}>
+        <Link href="/homes" className={buttonLine}>
           Listings
         </Link>
       </div>

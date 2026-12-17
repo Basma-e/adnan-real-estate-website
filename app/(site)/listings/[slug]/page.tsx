@@ -168,7 +168,7 @@ async function ListingDetail({ params }: { params: Promise<{ slug: string }> }) 
             )}
           </div>
 
-          <Link href="/listings" className={`${buttonLine} mt-8`}>
+          <Link href="/homes" className={`${buttonLine} mt-8`}>
             All listings
           </Link>
         </div>
