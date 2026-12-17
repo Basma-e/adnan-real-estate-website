@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 const wrap = "mx-auto w-full max-w-[90rem] px-4 sm:px-8 lg:px-10";
 const eyebrow = "font-heading text-xs font-bold tracking-[0.2em] text-muted uppercase";
-const h2 = "font-heading text-3xl font-extrabold tracking-tight text-navy sm:text-4xl";
+const h2 = "text-balance font-heading text-3xl font-extrabold tracking-tight text-navy sm:text-4xl";
 
 const PROGRAMS = [
   {
@@ -209,7 +209,7 @@ export default function BuyPage() {
             <span className="h-px w-10 bg-gold" aria-hidden="true" />
             First-time buyers
           </p>
-          <h2 className="mt-4 mb-10 max-w-3xl font-heading text-4xl font-extrabold tracking-tight sm:text-5xl">
+          <h2 className="mt-4 mb-10 max-w-3xl text-balance font-heading text-4xl font-extrabold tracking-tight sm:text-5xl">
             Money you may not know you <span className="text-gold">have</span>
           </h2>
           <div className="grid gap-5 md:grid-cols-3">
@@ -297,7 +297,7 @@ export default function BuyPage() {
         <div
           className={`${wrap} relative flex flex-col items-center gap-6 py-20 text-center sm:py-24`}
         >
-          <h2 className="max-w-3xl font-heading text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">
+          <h2 className="max-w-3xl text-balance font-heading text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">
             Your next home starts with a <span className="text-gold">15-minute call.</span>
           </h2>
           <p className="max-w-xl text-lg leading-8 text-white/80">

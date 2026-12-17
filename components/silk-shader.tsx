@@ -31,8 +31,7 @@ void main(){
   float folds = smoothstep(0.55, 1.0, sin(w*1.7 + q.x*0.6)*0.5 + 0.5);
   float sheen = pow(folds, 3.0);
   vec3 col = mix(deep, navy, uv.y*0.6 + 0.35 + w*0.06);
-  col = mix(col, gold * 0.9, sheen * g * (0.45 + 0.4*uv.x));
-  col += navy * 0.25 * folds;
+  col += gold * sheen * g * (0.35 + 0.3*uv.x);
   float v = smoothstep(1.4, 0.2, length(uv - vec2(0.55,0.5)));
   col *= 0.78 + 0.22*v;
   gl_FragColor = vec4(col, 1.0);

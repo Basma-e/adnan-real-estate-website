@@ -50,11 +50,11 @@ export function mortgageFromDown(price: number, downDollars: number, rate: numbe
 
 export const FREQUENCIES = [
   { id: "monthly", label: "Monthly", perYear: 12 },
-  { id: "semi-monthly", label: "Twice a month", perYear: 24 },
-  { id: "bi-weekly", label: "Every 2 weeks", perYear: 26 },
-  { id: "accelerated-bi-weekly", label: "Every 2 weeks (accelerated)", perYear: 26 },
+  { id: "semi-monthly", label: "Semi-monthly", perYear: 24 },
+  { id: "bi-weekly", label: "Bi-weekly", perYear: 26 },
+  { id: "accelerated-bi-weekly", label: "Accelerated bi-weekly", perYear: 26 },
   { id: "weekly", label: "Weekly", perYear: 52 },
-  { id: "accelerated-weekly", label: "Weekly (accelerated)", perYear: 52 },
+  { id: "accelerated-weekly", label: "Accelerated weekly", perYear: 52 },
 ] as const;
 
 export type Frequency = (typeof FREQUENCIES)[number]["id"];
@@ -287,7 +287,7 @@ export function MortgageCalculator({ initialPrice = 450000 }: { initialPrice?: n
         </div>
 
         {/* Rate, amortization, frequency */}
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-[8rem_1fr]">
           <label className={labelText}>
             Interest rate (%)
             <input
