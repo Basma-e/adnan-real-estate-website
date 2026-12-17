@@ -18,13 +18,7 @@ const bedOptions = [
   { value: "5", label: "5+" },
 ];
 
-export function ListingFilters({
-  cities,
-  values,
-}: {
-  cities: string[];
-  values: ListingFilters;
-}) {
+export function ListingFilters({ cities, values }: { cities: string[]; values: ListingFilters }) {
   const cityOptions = [...cities];
   if (values.city && !cityOptions.includes(values.city)) {
     cityOptions.unshift(values.city);
@@ -125,7 +119,8 @@ export function ListingFilters({
         </Link>
       </div>
       <p className="text-sm text-muted sm:col-span-2 lg:col-span-5">
-        Bed counts are minimums. A development site has no bedroom count, so it stays out of bedroom filters. Price is a maximum. Filters apply only to listings Adnan publishes.
+        Bed counts are minimums. A development site has no bedroom count, so it stays out of bedroom
+        filters. Price is a maximum. Filters apply only to listings Adnan publishes.
       </p>
     </form>
   );

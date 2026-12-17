@@ -5,11 +5,7 @@ import { formatCount, formatNumber, formatPrice, formatStatus } from "@/lib/form
 import { focusRing } from "@/lib/site";
 
 export function isRenderableImage(src: string) {
-  return (
-    src.startsWith("/") ||
-    src.startsWith("https://") ||
-    src.startsWith("http://")
-  );
+  return src.startsWith("/") || src.startsWith("https://") || src.startsWith("http://");
 }
 
 export function ListingPhoto({
@@ -85,9 +81,7 @@ export function listingFactItems(listing: Listing) {
     { label: "Beds", value: formatCount(listing.beds) },
     {
       label: "Baths",
-      value: bathsWereSpecified(listing.description)
-        ? formatCount(listing.baths)
-        : "Not specified",
+      value: bathsWereSpecified(listing.description) ? formatCount(listing.baths) : "Not specified",
     },
     {
       label: "Square feet",
@@ -112,7 +106,10 @@ export function ListingCard({ listing }: { listing: Listing }) {
 
   return (
     <article className="h-full overflow-hidden rounded-[1.75rem] bg-white shadow-[0_4px_18px_rgb(20_40_75/0.07)]">
-      <Link href={`/listings/${listing.slug}`} className={`flex h-full flex-col rounded-[1.75rem] ${focusRing}`}>
+      <Link
+        href={`/listings/${listing.slug}`}
+        className={`flex h-full flex-col rounded-[1.75rem] ${focusRing}`}
+      >
         <span className="relative block aspect-[4/3] bg-mist">
           <ListingPhoto
             src={listing.imageUrl}
@@ -132,7 +129,9 @@ export function ListingCard({ listing }: { listing: Listing }) {
             {sold ? "Sold" : formatPrice(listing.price)}
           </span>
           <span className="text-base text-ink">{listing.title}</span>
-          {place && place !== listing.title ? <span className="text-sm text-muted">{place}</span> : null}
+          {place && place !== listing.title ? (
+            <span className="text-sm text-muted">{place}</span>
+          ) : null}
           <span className="mt-auto pt-3 text-sm text-ink/80">{listingSummary(listing)}</span>
         </span>
       </Link>

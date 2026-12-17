@@ -5,6 +5,9 @@ import { BuyerSteps } from "@/components/buy/buyer-steps";
 import { CalculatorSuite } from "@/components/buy/calculator-suite";
 import { LeadForm } from "@/components/lead-form";
 import { BookCallButton } from "@/components/site-modals";
+import { PhotoSlot } from "@/components/photo-slot";
+import { SilkShader } from "@/components/silk-shader";
+import { BUY_PHOTOS } from "@/lib/buy-photos";
 
 export const metadata: Metadata = {
   title: "Buying a home in Edmonton: step-by-step guide",
@@ -59,128 +62,179 @@ const FAQ = [
 export default function BuyPage() {
   return (
     <>
-      {/* Hero */}
-      <section
-        className={`${wrap} grid items-center gap-10 pt-10 pb-16 sm:pt-14 lg:grid-cols-[1.2fr_0.8fr] lg:pb-20`}
-      >
-        <div className="flex min-w-0 flex-col gap-6">
-          <p className={`rise ${eyebrow}`}>Buying in Edmonton</p>
-          <h1 className="rise font-heading text-[2.6rem] leading-[1.02] font-extrabold tracking-[-0.03em] text-navy sm:text-6xl xl:text-7xl">
-            Buy with a <span className="marker">plan,</span>
-            <br />
-            not a guess.
-          </h1>
-          <p className="rise-2 max-w-xl text-lg leading-8 text-ink/85 sm:text-xl">
-            Seven clear steps from your first call to your keys, with real numbers along the
-            way. Whether it&apos;s your first home or your next one, I&apos;m with you the whole
-            way.
-          </p>
-          <div className="rise-2 flex flex-col gap-3 sm:flex-row">
-            <BookCallButton
-              topic="buying"
-              className="btn-lift min-h-14 rounded-full bg-navy px-8 font-heading text-base font-bold text-white"
-            >
-              Book a buyer call
-            </BookCallButton>
-            <Link
-              href="/homes"
-              className="btn-lift inline-flex min-h-14 items-center justify-center rounded-full border-2 border-gold px-8 font-heading text-base font-bold text-navy"
-            >
-              Search homes
-            </Link>
+      {/* Hero: silk shader (or a photo, once chosen) */}
+      <section className="relative isolate overflow-hidden bg-navy text-white">
+        <SilkShader glow={0.55} />
+        {BUY_PHOTOS.hero ? (
+          <div className="absolute inset-0 -z-0">
+            <PhotoSlot
+              src={BUY_PHOTOS.hero}
+              alt=""
+              label="hero"
+              className="h-full w-full"
+              priority
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/80 to-navy/30" />
           </div>
-        </div>
-        <div className="rise-2 rounded-[2rem] bg-navy p-6 text-white sm:p-8">
-          <div className="flex items-center gap-4">
-            <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-gold">
-              <Image
-                src="/images/adnan-shaben.jpg"
-                alt="Adnan Shaben"
-                fill
-                sizes="64px"
-                className="object-cover object-top"
-              />
-            </span>
-            <span>
-              <span className="block font-heading text-lg font-bold">On this page</span>
-              <span className="block text-sm text-white/75">
-                Everything you need before you buy
-              </span>
-            </span>
-          </div>
-          <ul className="mt-6 grid gap-1">
-            {[
-              ["#steps", "The 7 steps to buying"],
-              ["#calculators", "Payment, affordability and cash-to-close calculators"],
-              ["#first-time", "First-time buyer programs"],
-              ["#questions", "Common questions"],
-            ].map(([href, text]) => (
-              <li key={href}>
+        ) : null}
+        <div
+          className={`${wrap} relative grid items-center gap-12 pt-14 pb-20 sm:pt-20 lg:grid-cols-[1.25fr_0.75fr] lg:pt-24 lg:pb-28`}
+        >
+          <div className="flex min-w-0 flex-col gap-7">
+            <p className="rise flex items-center gap-3 font-heading text-xs font-bold tracking-[0.28em] text-gold uppercase">
+              <span className="h-px w-10 bg-gold" aria-hidden="true" />
+              Buying in Edmonton
+            </p>
+            <h1 className="rise font-heading text-[2.7rem] leading-[1.02] font-extrabold tracking-[-0.03em] sm:text-6xl xl:text-[5.25rem]">
+              Buy with a <span className="text-gold">plan,</span>
+              <br />
+              <span className="font-light text-white/90">not a guess.</span>
+            </h1>
+            <p className="rise-2 max-w-xl text-lg leading-8 text-white/80 sm:text-xl">
+              Seven clear steps from your first call to your keys, with real numbers along the way.
+              Whether it&apos;s your first home or your next one, I&apos;m with you the whole way.
+            </p>
+            <div className="rise-2 flex flex-col gap-3 sm:flex-row">
+              <BookCallButton
+                topic="buying"
+                className="btn-lift min-h-14 rounded-full bg-gold px-8 font-heading text-base font-bold text-navy shadow-[0_10px_30px_rgb(201_165_92/0.35)]"
+              >
+                Book a buyer call
+              </BookCallButton>
+              <Link
+                href="/homes"
+                className="btn-lift inline-flex min-h-14 items-center justify-center rounded-full border border-white/40 px-8 font-heading text-base font-bold text-white backdrop-blur-sm hover:bg-white/10"
+              >
+                Search homes
+              </Link>
+            </div>
+            <nav aria-label="On this page" className="rise-3 mt-2 flex flex-wrap gap-2">
+              {[
+                ["#steps", "The 7 steps"],
+                ["#calculators", "Calculators"],
+                ["#first-time", "First-time buyers"],
+                ["#questions", "Questions"],
+              ].map(([href, text]) => (
                 <a
+                  key={href}
                   href={href}
-                  className="flex min-h-12 items-center justify-between gap-4 rounded-2xl px-4 text-base hover:bg-white/10"
+                  className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white/85 backdrop-blur-md transition hover:border-gold/60 hover:text-white"
                 >
                   {text}
-                  <span aria-hidden="true" className="text-gold">
-                    →
-                  </span>
                 </a>
-              </li>
-            ))}
-          </ul>
+              ))}
+            </nav>
+          </div>
+
+          {/* Portrait */}
+          <div className="rise-2 relative mx-auto w-full max-w-sm lg:max-w-none">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-[2rem] border border-gold/50 bg-navy/40 p-2 shadow-[0_40px_80px_rgb(0_0_0/0.35)]">
+              <div className="relative h-full w-full overflow-hidden rounded-t-[999px] rounded-b-[1.6rem]">
+                <Image
+                  src="/images/adnan-shaben.jpg"
+                  alt="Adnan Shaben, REALTOR®"
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 30vw, 80vw"
+                  className="object-cover object-top"
+                />
+              </div>
+            </div>
+            <div className="absolute -bottom-5 left-1/2 w-[85%] -translate-x-1/2 rounded-2xl border border-white/15 bg-white/10 px-5 py-4 text-center backdrop-blur-xl">
+              <p className="font-heading text-sm font-bold">Adnan Shaben</p>
+              <p className="text-xs tracking-wide text-white/75">
+                REALTOR® · Sable Realty · Licensed since 2021
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Steps */}
-      <section id="steps" className="scroll-mt-24 bg-mist">
-        <div className={`${wrap} py-16 sm:py-20`}>
-          <p className={eyebrow}>The buyer&apos;s guide</p>
-          <h2 className={`mt-3 mb-8 ${h2}`}>Your path to the keys</h2>
+      <section id="steps" className="scroll-mt-24">
+        <div className={`${wrap} py-20 sm:py-28`}>
+          <div className="mb-10 flex flex-col gap-3 sm:mb-14">
+            <p className={eyebrow}>The buyer&apos;s guide</p>
+            <h2 className={h2}>Your path to the keys</h2>
+            <p className="max-w-2xl text-lg leading-8 text-ink/75">
+              Tap any step. You&apos;ll always know where you are, what&apos;s next, and what it
+              takes to get there.
+            </p>
+          </div>
           <BuyerSteps />
         </div>
       </section>
 
+      {/* Feature photo band */}
+      {BUY_PHOTOS.band || process.env.NEXT_PUBLIC_VERCEL_ENV !== "production" ? (
+        <section className="relative isolate">
+          <PhotoSlot
+            src={BUY_PHOTOS.band}
+            alt="Keys to a new home"
+            label="full-width feature: keys in hand or a front door"
+            className="h-[22rem] w-full sm:h-[30rem]"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 flex items-end bg-gradient-to-t from-navy/85 via-navy/20 to-transparent">
+            <div className={`${wrap} pb-10 sm:pb-14`}>
+              <p className="max-w-2xl font-heading text-3xl leading-tight font-extrabold text-white sm:text-5xl">
+                Picture the day the keys are <span className="text-gold">yours.</span>
+              </p>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       {/* Calculators */}
-      <section id="calculators" className={`${wrap} scroll-mt-24 py-16 sm:py-20`}>
-        {/* old link target from listing pages */}
+      <section id="calculators" className="scroll-mt-24 bg-mist/60">
         <span id="payment-estimate" className="block -translate-y-24" aria-hidden="true" />
-        <p className={eyebrow}>Calculators</p>
-        <h2 className={`mt-3 mb-8 ${h2}`}>Run your numbers</h2>
-        <CalculatorSuite />
+        <div className={`${wrap} py-20 sm:py-28`}>
+          <div className="mb-10 flex flex-col gap-3">
+            <p className={eyebrow}>Calculators</p>
+            <h2 className={h2}>Run your numbers</h2>
+            <p className="max-w-2xl text-lg leading-8 text-ink/75">
+              The same maths lenders use. Know your payment, your budget and your cash to close
+              before you fall in love with a home.
+            </p>
+          </div>
+          <CalculatorSuite />
+        </div>
       </section>
 
       {/* First-time buyer programs */}
-      <section id="first-time" className="scroll-mt-24 bg-navy text-white">
-        <div className={`${wrap} py-16 sm:py-20`}>
-          <p className="font-heading text-xs font-bold tracking-[0.2em] text-gold uppercase">
+      <section id="first-time" className="relative isolate scroll-mt-24 overflow-hidden text-white">
+        <SilkShader glow={0.4} />
+        <div className={`${wrap} relative py-20 sm:py-28`}>
+          <p className="flex items-center gap-3 font-heading text-xs font-bold tracking-[0.28em] text-gold uppercase">
+            <span className="h-px w-10 bg-gold" aria-hidden="true" />
             First-time buyers
           </p>
-          <h2 className="mt-3 mb-8 font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Money you may not know you have
+          <h2 className="mt-4 mb-10 max-w-3xl font-heading text-4xl font-extrabold tracking-tight sm:text-5xl">
+            Money you may not know you <span className="text-gold">have</span>
           </h2>
           <div className="grid gap-5 md:grid-cols-3">
             {PROGRAMS.map((p) => (
               <article
                 key={p.name}
-                className="lift flex flex-col gap-3 rounded-[1.75rem] border border-gold/50 p-6 sm:p-7"
+                className="lift flex flex-col gap-3 rounded-[1.75rem] border border-white/15 bg-white/[0.06] p-6 backdrop-blur-xl sm:p-8"
               >
-                <span className="w-fit rounded-full bg-gold px-3 py-1 font-heading text-xs font-extrabold text-navy uppercase">
+                <span className="w-fit rounded-full border border-gold/60 px-3 py-1 font-heading text-[0.7rem] font-extrabold tracking-[0.15em] text-gold uppercase">
                   {p.short}
                 </span>
                 <h3 className="font-heading text-xl font-bold">{p.name}</h3>
-                <p className="text-base leading-7 text-white/85">{p.text}</p>
+                <p className="text-base leading-7 text-white/80">{p.text}</p>
                 <a
                   href={p.href}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-auto pt-2 font-heading text-sm font-bold text-gold underline-offset-4 hover:underline"
                 >
-                  Official details on Canada.ca ↗
+                  Official details ↗
                 </a>
               </article>
             ))}
           </div>
-          <p className="mt-6 max-w-3xl text-sm leading-6 text-white/70">
+          <p className="mt-8 max-w-3xl text-sm leading-6 text-white/65">
             First-time buyers with less than 20% down can also choose a 30-year mortgage. Rules
             change, so I&apos;ll confirm what you qualify for on our call.
           </p>
@@ -188,15 +242,15 @@ export default function BuyPage() {
       </section>
 
       {/* FAQ + form */}
-      <section className={`${wrap} grid gap-12 py-16 sm:py-20 lg:grid-cols-[1.1fr_0.9fr]`}>
+      <section className={`${wrap} grid gap-12 py-20 sm:py-28 lg:grid-cols-[1.1fr_0.9fr]`}>
         <div id="questions" className="scroll-mt-24">
           <p className={eyebrow}>Common questions</p>
-          <h2 className={`mt-3 mb-6 ${h2}`}>Good to know</h2>
+          <h2 className={`mt-3 mb-8 ${h2}`}>Good to know</h2>
           <div className="grid gap-3">
             {FAQ.map((item) => (
               <details
                 key={item.q}
-                className="group rounded-3xl border border-line bg-white px-6 py-5 open:shadow-[0_8px_24px_rgb(20_40_75/0.06)]"
+                className="group rounded-3xl border border-line bg-white px-6 py-5 transition open:shadow-[0_14px_40px_rgb(20_40_75/0.08)]"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-heading text-lg font-bold text-navy">
                   {item.q}
@@ -212,14 +266,49 @@ export default function BuyPage() {
             ))}
           </div>
         </div>
-        <div className="rounded-[2rem] bg-white p-6 shadow-[0_14px_40px_rgb(20_40_75/0.08)] sm:p-8">
-          <h2 className="font-heading text-2xl font-extrabold text-navy">
-            Tell me what you&apos;re looking for
-          </h2>
-          <p className="mt-2 mb-4 text-base leading-7 text-ink/80">
-            Budget, areas, timeline, anything. I&apos;ll reply with homes and a plan.
+        <div className="self-start rounded-[2rem] bg-white p-6 shadow-[0_24px_60px_rgb(20_40_75/0.10)] ring-1 ring-navy/5 sm:p-8">
+          <div className="flex items-center gap-4">
+            <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-gold">
+              <Image
+                src="/images/adnan-shaben.jpg"
+                alt=""
+                fill
+                sizes="56px"
+                className="object-cover object-top"
+              />
+            </span>
+            <div>
+              <h2 className="font-heading text-2xl font-extrabold text-navy">
+                Tell me what you want
+              </h2>
+              <p className="text-sm text-muted">Every message comes straight to me.</p>
+            </div>
+          </div>
+          <p className="mt-4 mb-4 text-base leading-7 text-ink/80">
+            Budget, areas, timeline, anything. I&apos;ll come back with homes and a plan.
           </p>
           <LeadForm type="buyer" legend="Buyer inquiry" submitLabel="Send to Adnan" />
+        </div>
+      </section>
+
+      {/* Closing call to action */}
+      <section className="relative isolate overflow-hidden text-white">
+        <SilkShader glow={0.6} />
+        <div
+          className={`${wrap} relative flex flex-col items-center gap-6 py-20 text-center sm:py-24`}
+        >
+          <h2 className="max-w-3xl font-heading text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">
+            Your next home starts with a <span className="text-gold">15-minute call.</span>
+          </h2>
+          <p className="max-w-xl text-lg leading-8 text-white/80">
+            No pressure and no obligation. Just a clear plan and honest answers.
+          </p>
+          <BookCallButton
+            topic="buying"
+            className="btn-lift min-h-14 rounded-full bg-gold px-10 font-heading text-base font-bold text-navy shadow-[0_10px_30px_rgb(201_165_92/0.35)]"
+          >
+            Book a buyer call
+          </BookCallButton>
         </div>
       </section>
     </>

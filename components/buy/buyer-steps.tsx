@@ -3,6 +3,18 @@
 import Link from "next/link";
 import { useState } from "react";
 import { BookCallButton } from "@/components/site-modals";
+import { PhotoSlot } from "@/components/photo-slot";
+import { BUY_PHOTOS } from "@/lib/buy-photos";
+
+const PHOTO_LABELS = [
+  "a relaxed first chat",
+  "signing pre-approval papers",
+  "planning savings",
+  "a bright modern interior",
+  "a handshake or pen on paper",
+  "a home inspection",
+  "keys in hand",
+];
 
 // The buyer's guide: 7 steps from first call to keys. Click a step to open it.
 const STEPS = [
@@ -99,61 +111,70 @@ export function BuyerSteps() {
   const panel = (
     <div
       key={active}
-      className="modal-step rounded-[1.75rem] bg-white p-6 shadow-[0_14px_40px_rgb(20_40_75/0.08)] sm:p-9"
+      className="modal-step overflow-hidden rounded-[1.75rem] bg-white shadow-[0_24px_60px_rgb(20_40_75/0.10)] ring-1 ring-navy/5"
     >
-      <p className="font-heading text-xs font-bold tracking-[0.2em] text-muted uppercase">
-        Step {active + 1} of {STEPS.length} · {step.time}
-      </p>
-      <h3 className="mt-2 font-heading text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
-        {step.title}
-      </h3>
-      <p className="mt-4 text-lg leading-8 text-ink/85">{step.intro}</p>
-      <ul className="mt-5 grid gap-3">
-        {step.points.map((point) => (
-          <li key={point} className="flex gap-3 text-base leading-7">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 20 20"
-              aria-hidden="true"
-              className="mt-1 shrink-0"
+      <PhotoSlot
+        src={BUY_PHOTOS.steps[active] ?? null}
+        alt={step.title}
+        label={PHOTO_LABELS[active]}
+        className="aspect-[16/7] w-full"
+        sizes="(min-width: 1024px) 55vw, 100vw"
+      />
+      <div className="p-6 sm:p-9">
+        <p className="font-heading text-xs font-bold tracking-[0.2em] text-muted uppercase">
+          Step {active + 1} of {STEPS.length} · {step.time}
+        </p>
+        <h3 className="mt-2 font-heading text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
+          {step.title}
+        </h3>
+        <p className="mt-4 text-lg leading-8 text-ink/85">{step.intro}</p>
+        <ul className="mt-5 grid gap-3">
+          {step.points.map((point) => (
+            <li key={point} className="flex gap-3 text-base leading-7">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                aria-hidden="true"
+                className="mt-1 shrink-0"
+              >
+                <circle cx="10" cy="10" r="9" fill="none" stroke="#c9a55c" strokeWidth="1.8" />
+                <path d="m6 10.5 2.5 2.5L14 7.5" fill="none" stroke="#14284b" strokeWidth="1.8" />
+              </svg>
+              <span>{point}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6 rounded-2xl bg-mist p-4 text-base leading-7 text-navy">
+          <span className="font-heading font-bold">Adnan&apos;s tip: </span>
+          {step.tip}
+        </p>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          {active === 3 ? (
+            <Link
+              href="/homes"
+              className="btn-lift inline-flex min-h-12 items-center justify-center rounded-full bg-navy px-6 font-heading text-sm font-bold text-white"
             >
-              <circle cx="10" cy="10" r="9" fill="none" stroke="#c9a55c" strokeWidth="1.8" />
-              <path d="m6 10.5 2.5 2.5L14 7.5" fill="none" stroke="#14284b" strokeWidth="1.8" />
-            </svg>
-            <span>{point}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-6 rounded-2xl bg-mist p-4 text-base leading-7 text-navy">
-        <span className="font-heading font-bold">Adnan&apos;s tip: </span>
-        {step.tip}
-      </p>
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        {active === 3 ? (
-          <Link
-            href="/homes"
-            className="btn-lift inline-flex min-h-12 items-center justify-center rounded-full bg-navy px-6 font-heading text-sm font-bold text-white"
-          >
-            Search homes
-          </Link>
-        ) : (
-          <BookCallButton
-            topic="buying"
-            className="btn-lift min-h-12 rounded-full bg-navy px-6 font-heading text-sm font-bold text-white"
-          >
-            Book a call
-          </BookCallButton>
-        )}
-        {active < STEPS.length - 1 ? (
-          <button
-            type="button"
-            onClick={() => setActive(active + 1)}
-            className="min-h-12 rounded-full border-2 border-gold px-6 font-heading text-sm font-bold text-navy"
-          >
-            Next: {STEPS[active + 1].title} →
-          </button>
-        ) : null}
+              Search homes
+            </Link>
+          ) : (
+            <BookCallButton
+              topic="buying"
+              className="btn-lift min-h-12 rounded-full bg-navy px-6 font-heading text-sm font-bold text-white"
+            >
+              Book a call
+            </BookCallButton>
+          )}
+          {active < STEPS.length - 1 ? (
+            <button
+              type="button"
+              onClick={() => setActive(active + 1)}
+              className="min-h-12 rounded-full border-2 border-gold px-6 font-heading text-sm font-bold text-navy"
+            >
+              Next: {STEPS[active + 1].title} →
+            </button>
+          ) : null}
+        </div>
       </div>
     </div>
   );
@@ -174,15 +195,15 @@ export function BuyerSteps() {
                 }`}
               >
                 <span
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 font-heading font-extrabold ${
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border font-heading text-sm font-extrabold ${
                     on
                       ? "border-gold bg-gold text-navy"
                       : i < active
-                        ? "border-gold bg-white"
-                        : "border-line bg-white"
+                        ? "border-gold bg-gold/15 text-navy"
+                        : "border-navy/20 bg-white text-navy"
                   }`}
                 >
-                  {i + 1}
+                  {String(i + 1).padStart(2, "0")}
                 </span>
                 <span className="flex flex-col">
                   <span className="font-heading text-base font-bold">{s.title}</span>

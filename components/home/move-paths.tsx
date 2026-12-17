@@ -9,7 +9,7 @@ const PATHS = [
     id: "buying",
     num: "01",
     title: "Buying my first home",
-    text: "A step-by-step guide, real payments in Canadian dollars, and what you need on closing day.",
+    text: "A step-by-step guide, real monthly payments, and what you need on closing day.",
     steps: ["Get pre-approved", "Set your search with me", "Tour homes and make an offer"],
     link: { href: "/buy", label: "Read the buyer's guide" },
   },

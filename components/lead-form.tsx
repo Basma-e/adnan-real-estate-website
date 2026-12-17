@@ -88,7 +88,12 @@ export function LeadForm({
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="relative grid gap-5" aria-labelledby={`${formId}-legend`}>
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      className="relative grid gap-5"
+      aria-labelledby={`${formId}-legend`}
+    >
       <h2 id={`${formId}-legend`} className="text-lg font-medium text-navy">
         {legend}
       </h2>
@@ -151,12 +156,7 @@ export function LeadForm({
             <label htmlFor={`${formId}-message`} className={labelClass}>
               Message
             </label>
-            <textarea
-              id={`${formId}-message`}
-              name="message"
-              rows={5}
-              className={fieldClass}
-            />
+            <textarea id={`${formId}-message`} name="message" rows={5} className={fieldClass} />
           </div>
         ) : null}
       </div>
@@ -173,9 +173,7 @@ export function LeadForm({
       </div>
       <div aria-live="polite" className="text-sm text-ink">
         {status === "pending" ? <p>Sending your request.</p> : null}
-        {status === "success" ? (
-          <p role="status">Thank you. Your request was sent.</p>
-        ) : null}
+        {status === "success" ? <p role="status">Thank you. Your request was sent.</p> : null}
         {status === "error" ? <p role="alert">{errorMessage}</p> : null}
       </div>
       <div>

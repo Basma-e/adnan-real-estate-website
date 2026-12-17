@@ -32,7 +32,11 @@ export function CalculatorSuite() {
   const [tab, setTab] = useState<Tab>("payment");
   return (
     <div>
-      <div role="tablist" aria-label="Calculators" className="mb-6 flex flex-wrap gap-2">
+      <div
+        role="tablist"
+        aria-label="Calculators"
+        className="mb-8 inline-flex max-w-full flex-wrap gap-1 rounded-full bg-white p-1.5 shadow-[0_8px_24px_rgb(20_40_75/0.08)] ring-1 ring-navy/5"
+      >
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -40,8 +44,8 @@ export function CalculatorSuite() {
             role="tab"
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
-            className={`min-h-11 rounded-full border-[1.5px] border-navy px-5 font-heading text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
-              tab === t.id ? "bg-navy text-white" : "text-navy hover:bg-white"
+            className={`min-h-11 rounded-full px-5 font-heading text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
+              tab === t.id ? "bg-navy text-white shadow-md" : "text-navy hover:bg-mist"
             }`}
           >
             {t.label}
@@ -99,7 +103,7 @@ function Affordability() {
   }, [income, debts, down, rate]);
 
   return (
-    <div className="grid gap-8 rounded-[2rem] bg-white p-5 shadow-[0_14px_40px_rgb(20_40_75/0.07)] sm:p-8 lg:grid-cols-[1.25fr_1fr] lg:gap-12 lg:p-12">
+    <div className="grid gap-8 rounded-[2rem] bg-white p-5 shadow-[0_24px_60px_rgb(20_40_75/0.10)] ring-1 ring-navy/5 sm:p-8 lg:grid-cols-[1.25fr_1fr] lg:gap-12 lg:p-12">
       <div className="grid min-w-0 gap-5 sm:grid-cols-2">
         <label className={`${label} sm:col-span-2`}>
           Household income, before tax (per year)
@@ -208,7 +212,7 @@ function CashToClose() {
   }, [price, down, lawyer, inspection]);
 
   return (
-    <div className="grid gap-8 rounded-[2rem] bg-white p-5 shadow-[0_14px_40px_rgb(20_40_75/0.07)] sm:p-8 lg:grid-cols-[1.25fr_1fr] lg:gap-12 lg:p-12">
+    <div className="grid gap-8 rounded-[2rem] bg-white p-5 shadow-[0_24px_60px_rgb(20_40_75/0.10)] ring-1 ring-navy/5 sm:p-8 lg:grid-cols-[1.25fr_1fr] lg:gap-12 lg:p-12">
       <div className="min-w-0">
         <label
           htmlFor="cash-price"
