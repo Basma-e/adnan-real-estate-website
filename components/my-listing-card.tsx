@@ -34,7 +34,7 @@ export function MyListingCard({ card }: { card: Card }) {
         ) : (
           <span className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center text-white">
             <Keyhole className="h-10 w-7" />
-            <span className="font-heading text-3xl font-extrabold tracking-[0.2em]">SOLD</span>
+            <span className="font-heading text-3xl font-light tracking-[0.3em]">SOLD</span>
             <span className="font-display text-sm tracking-[0.18em] text-white/80 uppercase">
               {card.place || "Edmonton"}
             </span>
@@ -42,17 +42,17 @@ export function MyListingCard({ card }: { card: Card }) {
         )}
         {card.photo ? (
           <span
-            className={`absolute top-4 left-4 rounded-full px-3.5 py-1.5 font-heading text-xs font-extrabold tracking-[0.12em] uppercase shadow-sm ${BADGE[card.status]}`}
+            className={`absolute top-4 left-4 rounded-full px-3.5 py-1.5 font-heading text-[11px] font-semibold tracking-[0.14em] uppercase shadow-sm ${BADGE[card.status]}`}
           >
             {card.status}
           </span>
         ) : null}
       </span>
       <span className="flex flex-1 flex-col gap-1.5 p-6">
-        <span className="font-heading text-xs font-bold tracking-[0.16em] text-muted uppercase">
+        <span className="font-heading text-xs font-medium tracking-[0.2em] text-muted uppercase">
           {role}
         </span>
-        <span className="font-heading text-2xl font-extrabold tracking-tight text-navy">
+        <span className="font-heading text-2xl font-medium tracking-tight text-navy">
           {sold ? "Sold" : card.price ? formatPrice(card.price) : card.status}
         </span>
         <span className="text-base text-ink">{card.street}</span>
@@ -63,7 +63,7 @@ export function MyListingCard({ card }: { card: Card }) {
   );
 
   return (
-    <article className="h-full overflow-hidden rounded-[1.75rem] bg-white shadow-[0_4px_18px_rgb(20_40_75/0.07)]">
+    <article className="h-full overflow-hidden rounded-[1.75rem] bg-white shadow-[0_14px_40px_rgb(20_40_75/0.08)] ring-1 ring-navy/5">
       {card.href ? (
         <Link href={card.href} className={`flex h-full flex-col rounded-[1.75rem] ${focusRing}`}>
           {body}
