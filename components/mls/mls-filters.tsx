@@ -26,11 +26,11 @@ export function MlsFilters({
       method="get"
       action="/homes"
       aria-label="Search homes"
-      className="grid gap-4 rounded-[2rem] bg-white p-5 shadow-[0_24px_60px_rgb(20_40_75/0.14)] ring-1 ring-navy/5 sm:grid-cols-2 sm:p-7 lg:grid-cols-6"
+      className="grid grid-cols-2 gap-x-3 gap-y-4 rounded-[2rem] bg-white p-5 shadow-[0_24px_60px_rgb(20_40_75/0.14)] ring-1 ring-navy/5 sm:gap-x-4 sm:p-7 lg:grid-cols-6"
     >
-      <div className="sm:col-span-2 lg:col-span-6">
+      <div className="col-span-2 lg:col-span-6">
         <label htmlFor="mls-q" className={labelClass}>
-          Address, neighbourhood or MLS® number
+          Neighbourhood, address or MLS®
         </label>
         <input
           id="mls-q"
@@ -139,7 +139,7 @@ export function MlsFilters({
           ))}
         </select>
       </div>
-      <div className="flex flex-wrap items-end gap-3 sm:col-span-2 lg:col-span-6">
+      <div className="col-span-2 flex flex-wrap items-center gap-3 lg:col-span-6">
         <button
           type="submit"
           className="btn-lift inline-flex min-h-12 items-center justify-center rounded-full bg-navy px-8 font-heading text-sm font-semibold tracking-[0.16em] text-white uppercase"
