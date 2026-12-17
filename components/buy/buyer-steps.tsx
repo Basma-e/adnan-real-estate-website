@@ -112,7 +112,7 @@ export function BuyerSteps() {
             alt={photo.alt}
             label=""
             position={photo.position}
-            className="absolute inset-0"
+            className="h-full w-full"
             sizes="(min-width: 1024px) 55vw, 100vw"
           />
         ) : (

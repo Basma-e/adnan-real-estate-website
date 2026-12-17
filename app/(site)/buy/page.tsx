@@ -77,11 +77,11 @@ export default function BuyPage() {
               priority
             />
             {/* Navy wash keeps the headline readable on every screen size */}
-            <div className="absolute inset-0 bg-navy/55 lg:bg-transparent lg:bg-gradient-to-r lg:from-navy lg:via-navy/80 lg:to-navy/25" />
+            <div className="absolute inset-0 bg-navy/55 lg:bg-transparent lg:bg-gradient-to-r lg:from-navy/95 lg:via-navy/55 lg:to-navy/0" />
             <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-navy/80 to-transparent" />
           </div>
         ) : null}
-        {BUY_PHOTOS.hero ? <SilkShader overlay glow={0.75} /> : null}
+        {BUY_PHOTOS.hero ? <SilkShader overlay glow={0.4} /> : null}
         <div
           className={`${wrap} relative grid items-center gap-12 pt-14 pb-20 sm:pt-20 lg:grid-cols-[1.25fr_0.75fr] lg:pt-24 lg:pb-28`}
         >

@@ -11,7 +11,7 @@ export const BUY_PHOTOS: {
   hero: {
     src: "/images/buy/edmonton-skyline-sunset.jpg",
     alt: "Edmonton skyline at sunset",
-    position: "70% 55%",
+    position: "62% 62%",
   },
   band: {
     src: "/images/buy/edmonton-river-valley-autumn.jpg",
