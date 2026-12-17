@@ -66,17 +66,22 @@ export default function BuyPage() {
       <section className="relative isolate overflow-hidden bg-navy text-white">
         <SilkShader glow={0.55} />
         {BUY_PHOTOS.hero ? (
-          <div className="absolute inset-0 -z-0">
+          <div aria-hidden="true" className="absolute inset-0">
             <PhotoSlot
-              src={BUY_PHOTOS.hero}
+              src={BUY_PHOTOS.hero.src}
               alt=""
-              label="hero"
+              label=""
+              position={BUY_PHOTOS.hero.position}
               className="h-full w-full"
+              sizes="100vw"
               priority
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/80 to-navy/30" />
+            {/* Navy wash keeps the headline readable on every screen size */}
+            <div className="absolute inset-0 bg-navy/55 lg:bg-transparent lg:bg-gradient-to-r lg:from-navy lg:via-navy/80 lg:to-navy/25" />
+            <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-navy/80 to-transparent" />
           </div>
         ) : null}
+        {BUY_PHOTOS.hero ? <SilkShader overlay glow={0.75} /> : null}
         <div
           className={`${wrap} relative grid items-center gap-12 pt-14 pb-20 sm:pt-20 lg:grid-cols-[1.25fr_0.75fr] lg:pt-24 lg:pb-28`}
         >
@@ -142,9 +147,7 @@ export default function BuyPage() {
             </div>
             <div className="absolute -bottom-5 left-1/2 w-[85%] -translate-x-1/2 rounded-2xl border border-white/15 bg-white/10 px-5 py-4 text-center backdrop-blur-xl">
               <p className="font-heading text-sm font-bold">Adnan Shaben</p>
-              <p className="text-xs tracking-wide text-white/75">
-                REALTOR® · Sable Realty
-              </p>
+              <p className="text-xs tracking-wide text-white/75">REALTOR® · Sable Realty</p>
             </div>
           </div>
         </div>
@@ -166,16 +169,17 @@ export default function BuyPage() {
       </section>
 
       {/* Feature photo band */}
-      {BUY_PHOTOS.band || process.env.NEXT_PUBLIC_VERCEL_ENV !== "production" ? (
+      {BUY_PHOTOS.band ? (
         <section className="relative isolate">
           <PhotoSlot
-            src={BUY_PHOTOS.band}
-            alt="Keys to a new home"
-            label="full-width feature: keys in hand or a front door"
-            className="h-[22rem] w-full sm:h-[30rem]"
+            src={BUY_PHOTOS.band.src}
+            alt={BUY_PHOTOS.band.alt}
+            label=""
+            position={BUY_PHOTOS.band.position}
+            className="h-[22rem] w-full sm:h-[30rem] lg:h-[34rem]"
             sizes="100vw"
           />
-          <div className="absolute inset-0 flex items-end bg-gradient-to-t from-navy/85 via-navy/20 to-transparent">
+          <div className="absolute inset-0 flex items-end bg-gradient-to-t from-navy/90 via-navy/30 to-transparent">
             <div className={`${wrap} pb-10 sm:pb-14`}>
               <p className="max-w-2xl font-heading text-3xl leading-tight font-extrabold text-white sm:text-5xl">
                 Picture the day the keys are <span className="text-gold">yours.</span>

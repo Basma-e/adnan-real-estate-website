@@ -14,6 +14,7 @@ precision mediump float;
 uniform vec2 r;
 uniform float t;
 uniform float g;
+uniform float o;
 vec3 navy = vec3(0.078,0.157,0.294);
 vec3 deep = vec3(0.028,0.062,0.130);
 vec3 gold = vec3(0.86,0.66,0.30);
@@ -32,11 +33,21 @@ void main(){
               + 0.6*ribbon(q, 0.55, 2.1, 0.014) + 0.45*ribbon(q, 0.65, 2.5, 0.010);
   float glow = ribbon(q, -0.15, 0.0, 0.12)*0.35 + ribbon(q, 0.55, 2.1, 0.10)*0.25;
   float fade = smoothstep(-0.1, 0.9, uv.x);
-  col += gold * (lines * 0.9 + glow * 0.6) * g * (0.35 + 0.65*fade);
-  gl_FragColor = vec4(col, 1.0);
+  float a = clamp((lines * 0.9 + glow * 0.6) * g * (0.35 + 0.65*fade), 0.0, 1.0);
+  col += gold * a;
+  gl_FragColor = o > 0.5 ? vec4(gold * a, a) : vec4(col, 1.0);
 }`;
 
-export function SilkShader({ glow = 0.5, className = "" }: { glow?: number; className?: string }) {
+export function SilkShader({
+  glow = 0.5,
+  className = "",
+  overlay = false,
+}: {
+  glow?: number;
+  className?: string;
+  /** Only the gold lines, drawn over a photo. */
+  overlay?: boolean;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -44,7 +55,8 @@ export function SilkShader({ glow = 0.5, className = "" }: { glow?: number; clas
     if (!canvas) return;
     const gl = canvas.getContext("webgl", {
       antialias: false,
-      alpha: false,
+      alpha: overlay,
+      premultipliedAlpha: true,
       powerPreference: "low-power",
     });
     if (!gl) return;
@@ -72,6 +84,7 @@ export function SilkShader({ glow = 0.5, className = "" }: { glow?: number; clas
     const uT = gl.getUniformLocation(prog, "t");
     const uG = gl.getUniformLocation(prog, "g");
     gl.uniform1f(uG, glow);
+    gl.uniform1f(gl.getUniformLocation(prog, "o"), overlay ? 1 : 0);
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
@@ -121,12 +134,12 @@ export function SilkShader({ glow = 0.5, className = "" }: { glow?: number; clas
       ro.disconnect();
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [glow]);
+  }, [glow, overlay]);
 
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 overflow-hidden bg-[radial-gradient(120%_90%_at_70%_20%,#1d3a6b_0%,#14284b_45%,#0a1730_100%)] ${className}`}
+      className={`pointer-events-none absolute inset-0 overflow-hidden ${overlay ? "" : "bg-[radial-gradient(120%_90%_at_70%_20%,#1d3a6b_0%,#14284b_45%,#0a1730_100%)]"} ${className}`}
     >
       <canvas ref={ref} className="h-full w-full opacity-0 transition-opacity duration-1000" />
     </div>

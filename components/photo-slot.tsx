@@ -12,6 +12,7 @@ export function PhotoSlot({
   className = "",
   sizes = "(min-width: 1024px) 50vw, 100vw",
   priority = false,
+  position,
 }: {
   src: string | null;
   alt: string;
@@ -19,6 +20,7 @@ export function PhotoSlot({
   className?: string;
   sizes?: string;
   priority?: boolean;
+  position?: string;
 }) {
   if (src) {
     return (

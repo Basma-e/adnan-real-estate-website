@@ -4,17 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { BookCallButton } from "@/components/site-modals";
 import { PhotoSlot } from "@/components/photo-slot";
+import { SilkShader } from "@/components/silk-shader";
 import { BUY_PHOTOS } from "@/lib/buy-photos";
-
-const PHOTO_LABELS = [
-  "a relaxed first chat",
-  "signing pre-approval papers",
-  "planning savings",
-  "a bright modern interior",
-  "a handshake or pen on paper",
-  "a home inspection",
-  "keys in hand",
-];
 
 // The buyer's guide: 7 steps from first call to keys. Click a step to open it.
 const STEPS = [
@@ -107,19 +98,38 @@ const STEPS = [
 export function BuyerSteps() {
   const [active, setActive] = useState(0);
   const step = STEPS[active];
+  const photo = BUY_PHOTOS.steps[active] ?? null;
 
   const panel = (
     <div
       key={active}
       className="modal-step overflow-hidden rounded-[1.75rem] bg-white shadow-[0_24px_60px_rgb(20_40_75/0.10)] ring-1 ring-navy/5"
     >
-      <PhotoSlot
-        src={BUY_PHOTOS.steps[active] ?? null}
-        alt={step.title}
-        label={PHOTO_LABELS[active]}
-        className="aspect-[16/7] w-full"
-        sizes="(min-width: 1024px) 55vw, 100vw"
-      />
+      <div className="relative aspect-[16/7] w-full overflow-hidden bg-navy">
+        {photo ? (
+          <PhotoSlot
+            src={photo.src}
+            alt={photo.alt}
+            label=""
+            position={photo.position}
+            className="absolute inset-0"
+            sizes="(min-width: 1024px) 55vw, 100vw"
+          />
+        ) : (
+          <>
+            <SilkShader glow={0.7} />
+            <div className="absolute inset-0 flex items-center gap-5 px-6 sm:px-9">
+              <span className="font-heading text-6xl font-extralight text-gold sm:text-7xl">
+                {String(active + 1).padStart(2, "0")}
+              </span>
+              <span className="h-12 w-px bg-gold/50" aria-hidden="true" />
+              <span className="font-heading text-lg font-bold text-white sm:text-2xl">
+                {step.title}
+              </span>
+            </div>
+          </>
+        )}
+      </div>
       <div className="p-6 sm:p-9">
         <p className="font-heading text-xs font-bold tracking-[0.2em] text-muted uppercase">
           Step {active + 1} of {STEPS.length} · {step.time}
