@@ -86,10 +86,6 @@ export function SiteModals({ children }: { children: ReactNode }) {
               openCall("other");
             }}
             onDone={() => setOpen(null)}
-            onSkip={() => {
-              rememberInvite("dismissed");
-              setOpen(null);
-            }}
           />
         ) : null}
       </Modal>
@@ -710,15 +706,7 @@ export function ScrollInvite({
 
 const INTERESTS = ["Buying", "Selling", "Buying & selling", "Just exploring"] as const;
 
-function Invite({
-  onBook,
-  onDone,
-  onSkip,
-}: {
-  onBook: () => void;
-  onDone: () => void;
-  onSkip: () => void;
-}) {
+function Invite({ onBook, onDone }: { onBook: () => void; onDone: () => void }) {
   const [interest, setInterest] = useState<(typeof INTERESTS)[number] | "">("");
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState("");
@@ -820,13 +808,6 @@ function Invite({
       ) : null}
       <button type="submit" className={primary} disabled={status === "sending"}>
         {status === "sending" ? "Sending…" : "Reach out to me"}
-      </button>
-      <button
-        type="button"
-        onClick={onSkip}
-        className="mt-3 min-h-11 w-full font-heading text-sm font-semibold text-muted underline-offset-4 hover:underline"
-      >
-        No thanks, just browsing
       </button>
       <p className="mt-2 text-center text-xs leading-5 text-muted">
         I&apos;ll only use your details to get back to you about your move.

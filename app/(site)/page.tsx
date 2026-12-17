@@ -142,16 +142,14 @@ export default function HomePage() {
             every step of the way.
           </p>
           <ul className="flex flex-wrap gap-2">
-            {["Licensed since 2021", "B.Com · Marketing & Finance", "Lives in NW Edmonton"].map(
-              (fact) => (
-                <li
-                  key={fact}
-                  className="rounded-full border border-gold/50 bg-white px-4 py-2 font-heading text-sm font-semibold text-navy"
-                >
-                  {fact}
-                </li>
-              ),
-            )}
+            {["Licensed since 2021", "B.Com · Marketing & Finance"].map((fact) => (
+              <li
+                key={fact}
+                className="rounded-full border border-gold/50 bg-white px-4 py-2 font-heading text-sm font-semibold text-navy"
+              >
+                {fact}
+              </li>
+            ))}
           </ul>
           <Link
             href="/about"

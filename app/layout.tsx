@@ -12,7 +12,7 @@ const lato = Lato({
 
 const montserrat = Montserrat({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  // Variable font: every weight from light to extra-bold, one file.
   variable: "--font-montserrat",
   display: "swap",
 });
