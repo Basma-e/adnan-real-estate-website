@@ -8,6 +8,12 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    url: env("DATABASE_URL"),
+    // Migrations use Neon's direct (unpooled) connection when it's available: the
+    // migration lock can get stuck behind the connection pooler. The app itself still
+    // uses DATABASE_URL.
+    url:
+      process.env.DATABASE_URL_UNPOOLED ||
+      process.env.POSTGRES_URL_NON_POOLING ||
+      env("DATABASE_URL"),
   },
 });
