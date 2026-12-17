@@ -17,15 +17,13 @@ export const site = {
     "Adnan Shaben, B.Com., REALTOR® at Sable Realty. Helping you buy, sell, and invest with confidence in North Edmonton, Alberta.",
 } as const;
 
-export const listingsDatabaseMessage =
-  "Listings will appear after the database is connected.";
+export const listingsDatabaseMessage = "Listings will appear after the database is connected.";
 
 export const navLinks = [
-  { href: "/homes", label: "Search homes" },
-  { href: "/listings", label: "My listings" },
+  { href: "/homes", label: "Listings" },
   { href: "/buy", label: "Buy" },
   { href: "/sell", label: "Sell" },
-  { href: "/areas", label: "Neighbourhoods" },
+  { href: "/areas", label: "Communities" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ] as const;
@@ -60,11 +58,8 @@ export const buttonLine = `btn-lift inline-flex min-h-12 items-center justify-ce
 
 export const fieldClass = `mt-2 w-full rounded-2xl border border-line bg-white px-4 py-3 text-base text-ink ${focusRing}`;
 
-export const labelClass =
-  "text-xs font-medium tracking-[0.16em] text-navy uppercase";
+export const labelClass = "text-xs font-medium tracking-[0.16em] text-navy uppercase";
 
-export const eyebrowClass =
-  "text-xs font-medium tracking-[0.22em] text-navy uppercase";
+export const eyebrowClass = "text-xs font-medium tracking-[0.22em] text-navy uppercase";
 
-export const eyebrowOnNavyClass =
-  "text-xs font-medium tracking-[0.22em] text-white uppercase";
+export const eyebrowOnNavyClass = "text-xs font-medium tracking-[0.22em] text-white uppercase";

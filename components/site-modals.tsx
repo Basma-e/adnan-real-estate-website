@@ -17,12 +17,13 @@ import { site } from "@/lib/site";
 // Any button can open them with useSiteModals(), and any plain link can too:
 // href="#book-a-call" or href="#home-value" (works from server components and other pages).
 
-type ModalName = "call" | "value";
+type ModalName = "call" | "value" | "invite";
 type Topic = "buying" | "selling" | "moving-up" | "other";
 
 const ModalContext = createContext<{
   openCall: (topic?: Topic) => void;
   openValue: () => void;
+  openInvite: () => void;
 } | null>(null);
 
 export function useSiteModals() {
@@ -42,6 +43,7 @@ export function SiteModals({ children }: { children: ReactNode }) {
     setOpen("call");
   }, []);
   const openValue = useCallback(() => setOpen("value"), []);
+  const openInvite = useCallback(() => setOpen((current) => current ?? "invite"), []);
 
   useEffect(() => {
     function fromHash() {
@@ -55,7 +57,10 @@ export function SiteModals({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("hashchange", fromHash);
   }, []);
 
-  const value = useMemo(() => ({ openCall, openValue }), [openCall, openValue]);
+  const value = useMemo(
+    () => ({ openCall, openValue, openInvite }),
+    [openCall, openValue, openInvite],
+  );
 
   return (
     <ModalContext.Provider value={value}>
@@ -65,6 +70,28 @@ export function SiteModals({ children }: { children: ReactNode }) {
       </Modal>
       <Modal open={open === "value"} onClose={() => setOpen(null)} label="What's my home worth?">
         {open === "value" ? <HomeValue onDone={() => setOpen(null)} /> : null}
+      </Modal>
+      <Modal
+        open={open === "invite"}
+        onClose={() => {
+          rememberInvite("dismissed");
+          setOpen(null);
+        }}
+        label="Thinking about a move?"
+      >
+        {open === "invite" ? (
+          <Invite
+            onBook={() => {
+              rememberInvite("booked");
+              openCall("other");
+            }}
+            onDone={() => setOpen(null)}
+            onSkip={() => {
+              rememberInvite("dismissed");
+              setOpen(null);
+            }}
+          />
+        ) : null}
       </Modal>
     </ModalContext.Provider>
   );
@@ -118,23 +145,30 @@ function Modal({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  // When one pop-up hands over to another, closing the first must not close the second.
+  const isOpen = useRef(open);
 
   useEffect(() => {
+    isOpen.current = open;
     const dialog = ref.current;
     if (!dialog) return;
     if (open && !dialog.open) {
       dialog.showModal();
       document.documentElement.style.overflow = "hidden";
     }
-    if (!open && dialog.open) dialog.close();
-    if (!open) document.documentElement.style.overflow = "";
+    if (!open && dialog.open) {
+      dialog.close();
+      if (!document.querySelector("dialog[open]")) document.documentElement.style.overflow = "";
+    }
   }, [open]);
 
   return (
     <dialog
       ref={ref}
       aria-label={label}
-      onClose={onClose}
+      onClose={() => {
+        if (isOpen.current) onClose();
+      }}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -619,6 +653,184 @@ function HomeValue({ onDone }: { onDone: () => void }) {
       <button type="submit" className={primary} disabled={busy}>
         {busy ? "Checking…" : "Get my instant range"}
       </button>
+    </form>
+  );
+}
+
+/* ---------- Scroll invite: shown once, after a visitor scrolls well down the page ---------- */
+
+const INVITE_KEY = "adnan-invite";
+const INVITE_QUIET_DAYS = 14;
+
+function rememberInvite(outcome: "dismissed" | "sent" | "booked") {
+  try {
+    localStorage.setItem(INVITE_KEY, JSON.stringify({ outcome, at: Date.now() }));
+  } catch {
+    // Private browsing: it may show again next visit, which is fine.
+  }
+}
+
+function inviteRecentlySeen() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(INVITE_KEY) ?? "null") as { at?: number } | null;
+    return !!saved?.at && Date.now() - saved.at < INVITE_QUIET_DAYS * 86_400_000;
+  } catch {
+    return false;
+  }
+}
+
+/** Put this on a page to offer the invite once the visitor has scrolled past `depth` of it. */
+export function ScrollInvite({
+  depth = 0.45,
+  minSeconds = 8,
+}: {
+  depth?: number;
+  minSeconds?: number;
+}) {
+  const { openInvite } = useSiteModals();
+  useEffect(() => {
+    if (inviteRecentlySeen()) return;
+    const start = Date.now();
+    let fired = false;
+    function check() {
+      if (fired) return;
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollable <= 0) return;
+      const ready = window.scrollY / scrollable >= depth && Date.now() - start >= minSeconds * 1000;
+      if (!ready || document.querySelector("dialog[open]")) return;
+      fired = true;
+      window.removeEventListener("scroll", check);
+      openInvite();
+    }
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, [depth, minSeconds, openInvite]);
+  return null;
+}
+
+const INTERESTS = ["Buying", "Selling", "Buying & selling", "Just exploring"] as const;
+
+function Invite({
+  onBook,
+  onDone,
+  onSkip,
+}: {
+  onBook: () => void;
+  onDone: () => void;
+  onSkip: () => void;
+}) {
+  const [interest, setInterest] = useState<(typeof INTERESTS)[number] | "">("");
+  const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
+  const [error, setError] = useState("");
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setStatus("sending");
+    setError("");
+    try {
+      await sendLead({
+        type: "contact",
+        name: form.get("name"),
+        email: form.get("email"),
+        phone: form.get("phone") ?? "",
+        company: form.get("company") ?? "",
+        message: `Left details from the website pop-up.${interest ? ` Interested in: ${interest}.` : ""}`,
+      });
+      rememberInvite("sent");
+      setStatus("done");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setStatus("idle");
+    }
+  }
+
+  if (status === "done") {
+    return (
+      <div className="modal-step">
+        <Heading
+          title="Thank you, talk soon."
+          text="I'll reach out personally. No pressure and no spam, just a friendly hello when it suits you."
+        />
+        <button type="button" className={primary} onClick={onDone}>
+          Back to the site
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form className="modal-step" onSubmit={submit}>
+      <Heading
+        title="Thinking about a move?"
+        text="Leave your details and I'll reach out when it suits you, or book a quick call now. Either way, there's no pressure."
+      />
+      <div className="mt-6 grid grid-cols-2 gap-1 rounded-full border border-line bg-white p-1">
+        <span className="flex min-h-11 items-center justify-center rounded-full bg-navy px-3 text-center font-heading text-sm font-bold text-white">
+          Leave my details
+        </span>
+        <button
+          type="button"
+          onClick={onBook}
+          className="min-h-11 rounded-full px-3 font-heading text-sm font-bold text-navy hover:bg-mist"
+        >
+          Book a call
+        </button>
+      </div>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <label className="block sm:col-span-2">
+          <span className={label}>Your name</span>
+          <input name="name" required minLength={2} autoComplete="name" className={input} />
+        </label>
+        <label className="block">
+          <span className={label}>Email</span>
+          <input name="email" type="email" required autoComplete="email" className={input} />
+        </label>
+        <label className="block">
+          <span className={label}>
+            Phone <span className="font-normal tracking-normal normal-case">(optional)</span>
+          </span>
+          <input name="phone" type="tel" autoComplete="tel" inputMode="tel" className={input} />
+        </label>
+      </div>
+      <fieldset className="mt-5 min-w-0">
+        <legend className={label}>
+          I&apos;m interested in{" "}
+          <span className="font-normal tracking-normal normal-case">(optional)</span>
+        </legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {INTERESTS.map((item) => (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={interest === item}
+              onClick={() => setInterest(interest === item ? "" : item)}
+              className={`${chip} ${interest === item ? chipOn : chipOff}`}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <Honeypot />
+      {error ? (
+        <p role="alert" className="mt-4 text-sm font-semibold text-red-800">
+          {error}
+        </p>
+      ) : null}
+      <button type="submit" className={primary} disabled={status === "sending"}>
+        {status === "sending" ? "Sending…" : "Reach out to me"}
+      </button>
+      <button
+        type="button"
+        onClick={onSkip}
+        className="mt-3 min-h-11 w-full font-heading text-sm font-semibold text-muted underline-offset-4 hover:underline"
+      >
+        No thanks, just browsing
+      </button>
+      <p className="mt-2 text-center text-xs leading-5 text-muted">
+        I&apos;ll only use your details to get back to you about your move.
+      </p>
     </form>
   );
 }

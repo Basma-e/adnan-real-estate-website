@@ -178,7 +178,7 @@ export function BuyerSteps() {
               href="/homes"
               className="btn-lift inline-flex min-h-12 items-center justify-center rounded-full bg-navy px-6 font-heading text-sm font-bold text-white"
             >
-              Search homes
+              See listings
             </Link>
           ) : (
             <BookCallButton

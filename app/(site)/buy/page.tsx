@@ -81,11 +81,10 @@ export default function BuyPage() {
             <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-navy/80 to-transparent" />
           </div>
         ) : null}
-        {BUY_PHOTOS.hero ? <SilkShader overlay glow={0.4} /> : null}
         <div
-          className={`${wrap} relative grid items-center gap-12 pt-14 pb-20 sm:pt-20 lg:grid-cols-[1.25fr_0.75fr] lg:pt-24 lg:pb-28`}
+          className={`${wrap} relative grid items-center gap-12 pt-14 pb-20 sm:pt-20 lg:pt-24 lg:pb-28`}
         >
-          <div className="flex min-w-0 flex-col gap-7">
+          <div className="flex min-w-0 max-w-3xl flex-col gap-7">
             <p className="rise flex items-center gap-3 font-heading text-xs font-bold tracking-[0.28em] text-gold uppercase">
               <span className="h-px w-10 bg-gold" aria-hidden="true" />
               Buying in Edmonton
@@ -104,13 +103,13 @@ export default function BuyPage() {
                 topic="buying"
                 className="btn-lift min-h-14 rounded-full bg-gold px-8 font-heading text-base font-bold text-navy shadow-[0_10px_30px_rgb(201_165_92/0.35)]"
               >
-                Book a buyer call
+                Book a call
               </BookCallButton>
               <Link
                 href="/homes"
                 className="btn-lift inline-flex min-h-14 items-center justify-center rounded-full border border-white/40 px-8 font-heading text-base font-bold text-white backdrop-blur-sm hover:bg-white/10"
               >
-                Search homes
+                See listings
               </Link>
             </div>
             <nav aria-label="On this page" className="rise-3 mt-2 flex flex-wrap gap-2">
@@ -129,25 +128,22 @@ export default function BuyPage() {
                 </a>
               ))}
             </nav>
-          </div>
-
-          {/* Portrait */}
-          <div className="rise-2 relative mx-auto w-full max-w-sm lg:max-w-none">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-[2rem] border border-gold/50 bg-navy/40 p-2 shadow-[0_40px_80px_rgb(0_0_0/0.35)]">
-              <div className="relative h-full w-full overflow-hidden rounded-t-[999px] rounded-b-[1.6rem]">
+            <div className="rise-3 mt-2 flex items-center gap-3">
+              <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-gold">
                 <Image
                   src="/images/adnan-shaben.jpg"
-                  alt="Adnan Shaben, REALTOR®"
+                  alt="Adnan Shaben"
                   fill
-                  priority
-                  sizes="(min-width: 1024px) 30vw, 80vw"
+                  sizes="48px"
                   className="object-cover object-top"
                 />
-              </div>
-            </div>
-            <div className="absolute -bottom-5 left-1/2 w-[85%] -translate-x-1/2 rounded-2xl border border-white/15 bg-white/10 px-5 py-4 text-center backdrop-blur-xl">
-              <p className="font-heading text-sm font-bold">Adnan Shaben</p>
-              <p className="text-xs tracking-wide text-white/75">REALTOR® · Sable Realty</p>
+              </span>
+              <p className="text-sm leading-5 text-white/85">
+                <span className="block font-heading font-bold text-white">
+                  Adnan Shaben, REALTOR®
+                </span>
+                Sable Realty · Licensed since 2021
+              </p>
             </div>
           </div>
         </div>
@@ -311,7 +307,7 @@ export default function BuyPage() {
             topic="buying"
             className="btn-lift min-h-14 rounded-full bg-gold px-10 font-heading text-base font-bold text-navy shadow-[0_10px_30px_rgb(201_165_92/0.35)]"
           >
-            Book a buyer call
+            Book a call
           </BookCallButton>
         </div>
       </section>

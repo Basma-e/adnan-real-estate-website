@@ -46,7 +46,7 @@ function HeaderBar({ pathname }: { pathname: string | null }) {
         <Logo />
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-1 rounded-full border border-line bg-white p-1.5 xl:flex"
+          className="hidden items-center gap-1 rounded-full border border-line bg-white p-1.5 lg:flex"
         >
           {navLinks.map((link) => {
             const active = isActive(pathname, link.href);
@@ -55,7 +55,7 @@ function HeaderBar({ pathname }: { pathname: string | null }) {
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-full px-4 py-2.5 font-heading text-sm font-semibold whitespace-nowrap transition ${focusRing} ${
+                className={`rounded-full px-3.5 py-2.5 font-heading text-sm xl:px-4 font-semibold whitespace-nowrap transition ${focusRing} ${
                   active ? "bg-navy text-white" : "text-navy hover:bg-mist"
                 }`}
               >
@@ -76,7 +76,7 @@ function HeaderBar({ pathname }: { pathname: string | null }) {
           </BookCallButton>
           <button
             type="button"
-            className={`inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 font-heading text-sm font-bold text-navy xl:hidden ${focusRing}`}
+            className={`inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 font-heading text-sm font-bold text-navy lg:hidden ${focusRing}`}
             aria-expanded={open}
             aria-controls="mobile-navigation"
             onClick={() => setOpen((value) => !value)}
@@ -96,7 +96,7 @@ function HeaderBar({ pathname }: { pathname: string | null }) {
         id="mobile-navigation"
         aria-label="Mobile"
         hidden={!open}
-        className="max-h-[calc(100dvh_-_4.5rem)] overflow-y-auto border-t border-line xl:hidden"
+        className="max-h-[calc(100dvh_-_4.5rem)] overflow-y-auto border-t border-line lg:hidden"
       >
         <ul className="mx-auto flex w-full max-w-[90rem] flex-col gap-1 px-4 py-4 sm:px-8">
           {navLinks.map((link) => {
