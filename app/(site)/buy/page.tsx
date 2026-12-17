@@ -123,7 +123,7 @@ export default function BuyPage() {
                 <a
                   key={href}
                   href={href}
-                  className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white/85 backdrop-blur-md transition hover:border-gold/60 hover:text-white"
+                  className="inline-flex min-h-11 items-center rounded-full border border-white/15 bg-white/5 px-4 text-sm text-white/85 backdrop-blur-md transition hover:border-gold/60 hover:text-white"
                 >
                   {text}
                 </a>
@@ -222,7 +222,7 @@ export default function BuyPage() {
                 key={p.name}
                 className="lift flex flex-col gap-3 rounded-[1.75rem] border border-white/15 bg-white/[0.06] p-6 backdrop-blur-xl sm:p-8"
               >
-                <span className="w-fit rounded-full border border-gold/60 px-3 py-1 font-heading text-[0.7rem] font-extrabold tracking-[0.15em] text-gold uppercase">
+                <span className="w-fit rounded-full border border-gold/60 px-3 py-1 font-heading text-xs font-extrabold tracking-[0.15em] text-gold uppercase">
                   {p.short}
                 </span>
                 <h3 className="font-heading text-xl font-bold">{p.name}</h3>
@@ -231,7 +231,7 @@ export default function BuyPage() {
                   href={p.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-auto pt-2 font-heading text-sm font-bold text-gold underline-offset-4 hover:underline"
+                  className="mt-auto inline-flex min-h-11 items-center self-start font-heading text-sm font-bold text-gold underline-offset-4 hover:underline"
                 >
                   Official details ↗
                 </a>
