@@ -22,7 +22,7 @@ export function HeaderFallback() {
 }
 
 const callButton =
-  "btn-lift min-h-11 items-center justify-center rounded-full bg-navy px-5 font-heading text-sm font-bold whitespace-nowrap text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy";
+  "btn-lift min-h-11 items-center justify-center rounded-full bg-navy px-5 font-heading text-xs font-semibold tracking-[0.16em] whitespace-nowrap text-white uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy";
 
 function HeaderBar({ pathname }: { pathname: string | null }) {
   const [open, setOpen] = useState(false);

@@ -59,7 +59,7 @@ export function HomeSearch() {
       </div>
       <button
         type="submit"
-        className="btn-lift min-h-12 rounded-full border border-gold bg-navy px-7 font-heading text-base font-bold text-white hover:bg-navy/80"
+        className="btn-lift min-h-12 rounded-full border border-gold bg-navy px-7 font-heading text-sm font-semibold tracking-[0.16em] text-white uppercase hover:bg-navy/80"
       >
         Search homes
       </button>
