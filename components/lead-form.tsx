@@ -94,7 +94,7 @@ export function LeadForm({
       className="relative grid gap-5"
       aria-labelledby={`${formId}-legend`}
     >
-      <h2 id={`${formId}-legend`} className="text-lg font-medium text-navy">
+      <h2 id={`${formId}-legend`} className="sr-only">
         {legend}
       </h2>
       <div className="grid gap-5 sm:grid-cols-2">

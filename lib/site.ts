@@ -50,7 +50,7 @@ export const focusRing =
 export const focusRingOnNavy =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
-export const buttonCyan = `btn-lift inline-flex min-h-12 items-center justify-center rounded-full bg-navy px-7 font-heading text-sm font-bold text-white ${focusRing}`;
+export const buttonCyan = `btn-lift inline-flex min-h-12 items-center justify-center rounded-full bg-navy px-7 font-heading text-xs font-semibold tracking-[0.16em] text-white uppercase ${focusRing}`;
 
 export const buttonOnNavy = `btn-lift inline-flex min-h-12 items-center justify-center rounded-full border-2 border-gold px-7 font-heading text-sm font-bold text-white ${focusRingOnNavy}`;
 
