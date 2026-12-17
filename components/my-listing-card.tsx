@@ -29,10 +29,10 @@ export function MyListingCard({ card }: { card: Card }) {
             src={card.photo}
             alt={`${card.street}${card.place ? `, ${card.place}` : ""}`}
             loading="lazy"
-            className="h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover"
           />
         ) : (
-          <span className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center text-white">
+          <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center text-white">
             <Keyhole className="h-10 w-7" />
             <span className="font-heading text-3xl font-light tracking-[0.3em]">SOLD</span>
             <span className="font-display text-sm tracking-[0.18em] text-white/80 uppercase">

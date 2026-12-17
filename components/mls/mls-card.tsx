@@ -44,7 +44,7 @@ export function MlsCard({
               alt={`${listing.address}, ${listing.city}`}
               loading={priority ? "eager" : "lazy"}
               decoding="async"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             />
           ) : (
             <span className="flex h-full items-center justify-center text-sm text-muted">
