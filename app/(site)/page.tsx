@@ -177,7 +177,7 @@ export default function HomePage() {
               <li key={p.href}>
                 <Link
                   href={p.href}
-                  className="group lift relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[1.75rem] text-white shadow-[0_24px_60px_rgb(20_40_75/0.12)] sm:aspect-[3/4]"
+                  className="group lift relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[1.75rem] text-white shadow-[0_24px_60px_rgb(20_40_75/0.12)] sm:aspect-[3/4]"
                 >
                   <Image
                     src={p.photo}
