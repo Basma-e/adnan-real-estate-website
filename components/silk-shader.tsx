@@ -15,25 +15,24 @@ uniform vec2 r;
 uniform float t;
 uniform float g;
 vec3 navy = vec3(0.078,0.157,0.294);
-vec3 deep = vec3(0.035,0.075,0.150);
-vec3 gold = vec3(0.788,0.647,0.361);
-float wave(vec2 uv, float s){
-  float v = 0.0;
-  v += sin(uv.x*1.6 + t*0.09*s + sin(uv.y*1.3 + t*0.07)*1.4);
-  v += sin(uv.y*2.1 - t*0.06*s + sin(uv.x*0.9 - t*0.05)*1.7)*0.7;
-  v += sin((uv.x+uv.y)*1.2 + t*0.05)*0.5;
-  return v;
+vec3 deep = vec3(0.028,0.062,0.130);
+vec3 gold = vec3(0.86,0.66,0.30);
+float ribbon(vec2 q, float k, float ph, float w){
+  float f = q.y + 0.38*sin(q.x*1.1 + t*0.08 + ph) + 0.16*sin(q.x*2.3 - t*0.06 + ph*2.0) + k;
+  float d = abs(f);
+  return exp(-d*d/(w*w));
 }
 void main(){
   vec2 uv = gl_FragCoord.xy / r.xy;
-  vec2 q = (gl_FragCoord.xy - 0.5*r.xy) / min(r.x, r.y) * 2.2;
-  float w = wave(q, 1.0);
-  float folds = smoothstep(0.55, 1.0, sin(w*1.7 + q.x*0.6)*0.5 + 0.5);
-  float sheen = pow(folds, 3.0);
-  vec3 col = mix(deep, navy, uv.y*0.6 + 0.35 + w*0.06);
-  col += gold * sheen * g * (0.35 + 0.3*uv.x);
-  float v = smoothstep(1.4, 0.2, length(uv - vec2(0.55,0.5)));
-  col *= 0.78 + 0.22*v;
+  vec2 q = (gl_FragCoord.xy - 0.5*r.xy) / max(r.x, r.y) * 3.0;
+  vec3 col = mix(deep, navy, smoothstep(-0.2, 1.1, uv.y + 0.25*uv.x));
+  float soft = ribbon(q, -0.15, 0.0, 0.45) * 0.5 + ribbon(q, 0.55, 2.1, 0.35) * 0.35;
+  col += vec3(0.06,0.10,0.19) * soft;
+  float lines = ribbon(q, -0.15, 0.0, 0.018) + 0.7*ribbon(q, -0.05, 0.4, 0.012)
+              + 0.6*ribbon(q, 0.55, 2.1, 0.014) + 0.45*ribbon(q, 0.65, 2.5, 0.010);
+  float glow = ribbon(q, -0.15, 0.0, 0.12)*0.35 + ribbon(q, 0.55, 2.1, 0.10)*0.25;
+  float fade = smoothstep(-0.1, 0.9, uv.x);
+  col += gold * (lines * 0.9 + glow * 0.6) * g * (0.35 + 0.65*fade);
   gl_FragColor = vec4(col, 1.0);
 }`;
 
