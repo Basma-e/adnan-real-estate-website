@@ -102,10 +102,10 @@ function Groups({ counts }: { counts: Map<string, number> | null }) {
             key={area.slug}
             id={area.slug}
             aria-labelledby={`${area.slug}-title`}
-            className="grid scroll-mt-28 items-center gap-8 lg:grid-cols-2 lg:gap-16"
+            className="grid scroll-mt-28 items-start gap-8 lg:grid-cols-2 lg:gap-16"
           >
             <div
-              className={`relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-navy shadow-[0_24px_60px_rgb(20_40_75/0.14)] ${i % 2 ? "lg:order-2" : ""}`}
+              className={`relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-navy shadow-[0_24px_60px_rgb(20_40_75/0.14)] lg:sticky lg:top-28 ${i % 2 ? "lg:order-2" : ""}`}
             >
               {area.photo ? (
                 <Image
