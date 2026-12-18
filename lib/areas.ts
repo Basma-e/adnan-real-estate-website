@@ -1,15 +1,21 @@
+// Edmonton community groups for the Communities pages.
+// Facts here are general and sourced in Adnan's brain file (espo.ca, Wikipedia, City of Edmonton).
+// No prices or school ratings, and nothing about where Adnan lives.
+
 export type Community = {
   name: string;
+  /** Text used to search the MLS® feed, if different from the name. */
+  search?: string;
   note?: string;
-  /** Public path for a photo whose filename matches this community. */
-  photo?: string;
 };
 
 export type Area = {
   slug: string;
   name: string;
+  tagline: string;
   summary: string;
-  details: string[];
+  photo: string | null;
+  photoAlt: string;
   communities: Community[];
 };
 
@@ -17,28 +23,17 @@ export const areas: Area[] = [
   {
     slug: "castle-downs",
     name: "Castle Downs",
+    tagline: "Northwest Edmonton",
     summary:
-      "Northwest Edmonton communities Adnan works in, including Chambery, where he lives.",
-    details: [
-      "Castle Downs brings together Chambery, Elsinore, Baturyn, Canossa, Rapperswill, Beaumaris, Caernarvon, Carlisle, Dunluce, and Lorelei.",
-      "Chambery is Adnan's home area. He calls it Your Northwest Edmonton Neighbour.",
-      "Say which of these communities you want to buy, sell, or invest in. This page lists the names only. It does not quote prices or school ratings.",
-    ],
+      "Quiet loops and cul-de-sacs, mostly single-detached homes, with parks and ponds close to home.",
+    photo: "/areas/baturyn.png",
+    photoAlt: "A home in Baturyn, Castle Downs",
     communities: [
-      {
-        name: "Chambery",
-        note: "Adnan's home area. Your Northwest Edmonton Neighbour.",
-      },
+      { name: "Chambery" },
       { name: "Elsinore" },
-      {
-        name: "Baturyn",
-        photo: "/areas/baturyn.png",
-      },
+      { name: "Baturyn" },
       { name: "Canossa" },
-      {
-        name: "Rapperswill",
-        photo: "/areas/rapperswill.png",
-      },
+      { name: "Rapperswill" },
       { name: "Beaumaris" },
       { name: "Caernarvon" },
       { name: "Carlisle" },
@@ -49,16 +44,15 @@ export const areas: Area[] = [
   {
     slug: "far-north-new-builds",
     name: "Far-north new builds",
+    tagline: "North Edmonton",
     summary:
-      "Far-north Edmonton communities Adnan groups together when the search is for new builds.",
-    details: [
-      "This group is Schonsee, McConachie, Cy Becker, Crystallina Nera, Hollick-Kenyon, Lago Lindo, Klarvatten, and Albany.",
-      "Tell Adnan which community you want to see and whether you are buying or selling. The names are here so you can start that conversation. Prices and builder rankings are not.",
-    ],
+      "Newer communities with lakes, pond parks and trails, and a mix of detached homes, duplexes and townhomes. A strong fit if you want something newer without leaving the city.",
+    photo: null,
+    photoAlt: "",
     communities: [
-      { name: "Schonsee" },
-      { name: "McConachie" },
-      { name: "Cy Becker" },
+      { name: "Schonsee", note: "Lake community" },
+      { name: "McConachie", note: "Still growing, with new builds" },
+      { name: "Cy Becker", note: "Pond, trails and All Seasons Park" },
       { name: "Crystallina Nera" },
       { name: "Hollick-Kenyon" },
       { name: "Lago Lindo" },
@@ -69,23 +63,42 @@ export const areas: Area[] = [
   {
     slug: "mature-river-valley",
     name: "Mature river valley",
+    tagline: "Central & west Edmonton",
     summary:
-      "Glenora, Crestwood, Grovenor, and North Glenora, grouped as mature river valley neighbourhoods.",
-    details: [
-      "Adnan uses this group for four mature neighbourhoods: Glenora, Crestwood, Grovenor, and North Glenora.",
-      "If one of these communities is where you want to be, name it when you get in touch. He can talk through a specific home with you. This page is not a market report.",
-    ],
+      "Established, tree-lined streets close to the river valley. Older character homes, mature trees and trails at your doorstep.",
+    photo: "/images/buy/edmonton-river-valley-autumn.jpg",
+    photoAlt: "Edmonton's river valley in the fall",
     communities: [
-      { name: "Glenora" },
-      { name: "Crestwood" },
-      {
-        name: "Grovenor",
-        photo: "/areas/grovenor.png",
-      },
-      {
-        name: "North Glenora",
-        photo: "/areas/north-glenora.png",
-      },
+      { name: "Glenora", note: "River-valley views and heritage homes" },
+      { name: "Crestwood", note: "Between two ravines, home to Candy Cane Lane" },
+      { name: "Grovenor" },
+      { name: "North Glenora" },
+    ],
+  },
+  {
+    slug: "edmonton-and-area",
+    name: "More of Edmonton & area",
+    tagline: "Across the city and beyond",
+    summary:
+      "I work across the whole city and the surrounding area, from mature east-end streets to the southwest and rural Sturgeon County.",
+    photo: "/images/buy/edmonton-walterdale-bridge.jpg",
+    photoAlt: "Walterdale Bridge and downtown Edmonton",
+    communities: [
+      { name: "Delwood" },
+      { name: "Evansdale" },
+      { name: "Dickinsfield" },
+      { name: "Kildare" },
+      { name: "McLeod" },
+      { name: "Kilkenny" },
+      { name: "Londonderry" },
+      { name: "Lauderdale" },
+      { name: "Killarney" },
+      { name: "Ottewell" },
+      { name: "Bonnie Doon" },
+      { name: "Strathearn" },
+      { name: "Gold Bar" },
+      { name: "Terwillegar" },
+      { name: "Sturgeon County", search: "Sturgeon" },
     ],
   },
 ];
@@ -94,8 +107,6 @@ export function getArea(slug: string) {
   return areas.find((area) => area.slug === slug) ?? null;
 }
 
-export function communityHasPhoto(
-  community: Community,
-): community is Community & { photo: string } {
-  return Boolean(community.photo);
+export function searchTerm(community: Community) {
+  return community.search ?? community.name;
 }
