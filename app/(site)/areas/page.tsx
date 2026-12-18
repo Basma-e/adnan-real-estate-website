@@ -6,13 +6,13 @@ import { Suspense } from "react";
 import { CommunityChips } from "@/components/community-chips";
 import { BookCallButton } from "@/components/site-modals";
 import { SilkShader } from "@/components/silk-shader";
-import { areas, searchTerm } from "@/lib/areas";
+import { allCommunities, areas, searchTerm } from "@/lib/areas";
 import { communityCounts } from "@/lib/mls/communities";
 
 export const metadata: Metadata = {
   title: "Edmonton communities",
   description:
-    "Edmonton communities Adnan Shaben, REALTOR®, works in: Castle Downs, far-north new builds, the mature river valley and more, with live homes for sale in each.",
+    "Edmonton communities across north, central, west and south Edmonton and the surrounding area, with live homes for sale in each. Adnan Shaben, REALTOR®, Sable Realty.",
 };
 
 const wrap = "mx-auto w-full max-w-[90rem] px-4 sm:px-8 lg:px-10";
@@ -23,7 +23,7 @@ const btnGold =
 
 async function loadCounts() {
   try {
-    return await communityCounts(areas.flatMap((a) => a.communities.map(searchTerm)));
+    return await communityCounts(areas.flatMap((a) => allCommunities(a).map(searchTerm)));
   } catch (error) {
     unstable_rethrow(error);
     return null;
@@ -44,8 +44,8 @@ export default function AreasPage() {
             Find the community that <span className="font-medium text-gold">fits your life.</span>
           </h1>
           <p className="rise-2 max-w-2xl text-lg leading-8 text-white/80">
-            The Edmonton communities I work in most, with every home for sale in each one. Tap a
-            community to see what&apos;s listed right now.
+            I work across all of Edmonton and the surrounding area, with a focus on north and
+            central Edmonton. Tap any community to see what&apos;s for sale right now.
           </p>
           <nav aria-label="Community groups" className="rise-3 mt-2 flex flex-wrap gap-2">
             {areas.map((a) => (
@@ -93,7 +93,7 @@ function Groups({ counts }: { counts: Map<string, number> | null }) {
     <div className={`${wrap} flex flex-col gap-20 py-20 sm:gap-28 sm:py-28`}>
       {areas.map((area, i) => {
         const total = counts
-          ? area.communities.reduce((sum, c) => sum + (counts.get(searchTerm(c)) ?? 0), 0)
+          ? allCommunities(area).reduce((sum, c) => sum + (counts.get(searchTerm(c)) ?? 0), 0)
           : null;
         return (
           <section
@@ -121,14 +121,21 @@ function Groups({ counts }: { counts: Map<string, number> | null }) {
                   </span>
                 </>
               )}
-              {total !== null ? (
-                <span className="absolute top-4 left-4 rounded-full bg-navy/85 px-4 py-2 font-heading text-xs font-semibold tracking-[0.14em] text-white uppercase backdrop-blur-sm">
-                  {total} homes for sale
-                </span>
-              ) : null}
+              <span className="absolute top-4 left-4 flex flex-wrap gap-2">
+                {area.focus ? (
+                  <span className="rounded-full bg-gold px-4 py-2 font-heading text-xs font-semibold tracking-[0.14em] text-navy uppercase">
+                    Focus area
+                  </span>
+                ) : null}
+                {total !== null ? (
+                  <span className="rounded-full bg-navy/85 px-4 py-2 font-heading text-xs font-semibold tracking-[0.14em] text-white uppercase backdrop-blur-sm">
+                    {total} homes for sale
+                  </span>
+                ) : null}
+              </span>
             </div>
             <div className="flex flex-col gap-5">
-              <p className={`${eyebrow} text-muted`}>
+              <p className={`${eyebrow} ${area.focus ? "text-navy" : "text-muted"}`}>
                 <span className="h-px w-10 bg-gold" aria-hidden="true" />
                 {area.tagline}
               </p>

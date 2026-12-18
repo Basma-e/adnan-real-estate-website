@@ -8,7 +8,7 @@ import { MlsCard } from "@/components/mls/mls-card";
 import { MlsDisclaimer } from "@/components/mls/mls-disclaimer";
 import { BookCallButton } from "@/components/site-modals";
 import { SilkShader } from "@/components/silk-shader";
-import { areas, getArea, searchTerm, type Area } from "@/lib/areas";
+import { allCommunities, areas, getArea, searchTerm, type Area } from "@/lib/areas";
 import { communityCounts, latestInCommunities } from "@/lib/mls/communities";
 
 export function generateStaticParams() {
@@ -111,7 +111,7 @@ async function AreaDetail({ params }: { params: Promise<{ slug: string }> }) {
 }
 
 async function AreaListings({ area }: { area: Area }) {
-  const terms = area.communities.map(searchTerm);
+  const terms = allCommunities(area).map(searchTerm);
   let counts: Map<string, number> | null = null;
   let latest: Awaited<ReturnType<typeof latestInCommunities>> = [];
   try {
