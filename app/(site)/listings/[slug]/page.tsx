@@ -92,7 +92,7 @@ async function ListingDetail({ params }: { params: Promise<{ slug: string }> }) 
         <h1 className="text-4xl font-medium tracking-tight text-navy sm:text-5xl">
           {listing.title}
         </h1>
-        <p className="text-2xl font-medium text-navy">{formatPrice(listing.price)}</p>
+        <p className="text-2xl font-medium text-navy">{listing.status === "sold" ? "Sold" : formatPrice(listing.price)}</p>
       </div>
       {place ? <p className="mt-3 text-base text-muted">{place}</p> : null}
       <div className="mt-6 flex flex-wrap gap-3">
@@ -168,7 +168,7 @@ async function ListingDetail({ params }: { params: Promise<{ slug: string }> }) 
             )}
           </div>
 
-          <Link href="/listings" className={`${buttonLine} mt-8`}>
+          <Link href="/homes" className={`${buttonLine} mt-8`}>
             All listings
           </Link>
         </div>

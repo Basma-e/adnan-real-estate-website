@@ -22,7 +22,7 @@ export default function NotFound() {
         <Link href="/" className={buttonCyan}>
           Home
         </Link>
-        <Link href="/listings" className={buttonLine}>
+        <Link href="/homes" className={buttonLine}>
           Listings
         </Link>
       </div>

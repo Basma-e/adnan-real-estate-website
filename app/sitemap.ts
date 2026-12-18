@@ -5,7 +5,7 @@ import { getPublishedListings } from "@/lib/listings";
 import { getSiteUrl } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticPaths = ["", "/about", "/listings", "/buy", "/sell", "/contact", "/areas"];
+  const staticPaths = ["", "/about", "/homes", "/buy", "/sell", "/contact", "/areas"];
   const areaPaths = areas.map((area) => `/areas/${area.slug}`);
   let listingPaths: string[] = [];
 

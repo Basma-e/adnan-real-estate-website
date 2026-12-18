@@ -7,8 +7,16 @@
 // A database lock makes overlapping calls skip instead of doubling up.
 
 import type { PoolClient } from "pg";
-import { ddfConfigured, ddfGet, fetchOfficeName, propertyUrl } from "@/lib/mls/ddf";
+import {
+  ddfConfigured,
+  ddfGet,
+  fetchMemberName,
+  fetchOfficeName,
+  officeListingsUrl,
+  propertyUrl,
+} from "@/lib/mls/ddf";
 import { mapProperty, type DdfProperty, type MlsRow } from "@/lib/mls/map";
+import { myAgentNames } from "@/lib/mls/agent";
 import { mlsPool } from "@/lib/mls/pool";
 
 const LOCK_ID = 774_210_031;
@@ -25,14 +33,39 @@ export type SyncState = {
   lastError?: string;
   lastResult?: string;
   lastOfficeError?: string;
+  lastMemberError?: string;
   listings?: number;
 };
 
 const COLUMNS: (keyof MlsRow)[] = [
-  "listingKey", "mlsNumber", "status", "price", "address", "city", "province", "postalCode",
-  "community", "propertyType", "structureType", "beds", "baths", "halfBaths", "sqft", "lotSize",
-  "yearBuilt", "taxes", "parking", "latitude", "longitude", "remarks", "photos", "listingUrl",
-  "officeKey", "listedAt", "modifiedAt",
+  "listingKey",
+  "mlsNumber",
+  "status",
+  "price",
+  "address",
+  "city",
+  "province",
+  "postalCode",
+  "community",
+  "propertyType",
+  "structureType",
+  "beds",
+  "baths",
+  "halfBaths",
+  "sqft",
+  "lotSize",
+  "yearBuilt",
+  "taxes",
+  "parking",
+  "latitude",
+  "longitude",
+  "remarks",
+  "photos",
+  "listingUrl",
+  "agentKeys",
+  "officeKey",
+  "listedAt",
+  "modifiedAt",
 ];
 
 async function readState(client: PoolClient): Promise<SyncState> {
@@ -66,7 +99,9 @@ async function upsert(client: PoolClient, rows: MlsRow[], syncedAt: Date) {
     return `(${slots.join(", ")})`;
   });
   const columnList = [...COLUMNS, "syncedAt"].map((c) => `"${c}"`).join(", ");
-  const updates = [...COLUMNS.slice(1), "syncedAt"].map((c) => `"${c}" = EXCLUDED."${c}"`).join(", ");
+  const updates = [...COLUMNS.slice(1), "syncedAt"]
+    .map((c) => `"${c}" = EXCLUDED."${c}"`)
+    .join(", ");
   await client.query(
     `INSERT INTO "MlsListing" (${columnList}) VALUES ${tuples.join(", ")}
      ON CONFLICT ("listingKey") DO UPDATE SET ${updates}`,
@@ -102,11 +137,90 @@ async function fillOfficeNames(client: PoolClient, deadline: number) {
   return lastError;
 }
 
+// Sable Realty listings with no agent recorded yet (new column, or saved by older code):
+// read that brokerage's listings straight from the feed and record their agents.
+async function fillSableAgents(client: PoolClient, deadline: number) {
+  const { rows } = await client.query<{ officeKey: string }>(
+    `SELECT DISTINCT "officeKey" FROM "MlsListing"
+     WHERE "officeName" ILIKE '%sable%' AND "agentKeys" = '' AND "officeKey" <> '' LIMIT 3`,
+  );
+  for (const { officeKey } of rows) {
+    let url: string | undefined = officeListingsUrl(officeKey);
+    while (url && Date.now() < deadline) {
+      const page: Awaited<ReturnType<typeof ddfGet<DdfProperty>>> = await ddfGet<DdfProperty>(url);
+      for (const row of page.value.map(mapProperty)) {
+        if (!row || !row.agentKeys) continue;
+        await client.query(`UPDATE "MlsListing" SET "agentKeys" = $2 WHERE "listingKey" = $1`, [
+          row.listingKey,
+          row.agentKeys,
+        ]);
+      }
+      url = page["@odata.nextLink"] || undefined;
+    }
+  }
+}
+
+// Keeps "My listings" current: agents on Sable Realty listings, their names, and saved copies.
+async function myListingsStep(client: PoolClient, deadline: number) {
+  try {
+    await fillSableAgents(client, deadline);
+    const error = await fillMemberNames(client, deadline + 5_000);
+    await saveMyListings(client);
+    return error;
+  } catch (error) {
+    return error instanceof Error ? error.message.slice(0, 200) : String(error);
+  }
+}
+
+async function fillMemberNames(client: PoolClient, deadline: number) {
+  // Only Sable Realty listings matter here, which keeps lookups to a handful.
+  const { rows } = await client.query<{ key: string }>(
+    `SELECT DISTINCT k AS key FROM (
+       SELECT unnest(string_to_array(trim(both '|' from "agentKeys"), '|')) AS k
+       FROM "MlsListing" WHERE "agentKeys" <> '' AND "officeName" ILIKE '%sable%'
+     ) t
+     LEFT JOIN "MlsMember" m ON m."memberKey" = t.k
+     WHERE t.k <> '' AND (m."memberKey" IS NULL OR (m."name" = '' AND m."updatedAt" < now() - interval '6 hours'))
+     LIMIT 40`,
+  );
+  let lastError = "";
+  for (const { key } of rows) {
+    if (Date.now() > deadline) break;
+    const { name, error } = await fetchMemberName(key);
+    if (error) lastError = error;
+    await client.query(
+      `INSERT INTO "MlsMember" ("memberKey", "name", "updatedAt") VALUES ($1, $2, now())
+       ON CONFLICT ("memberKey") DO UPDATE SET "name" = EXCLUDED."name", "updatedAt" = now()`,
+      [key, name],
+    );
+  }
+  return lastError;
+}
+
+// Saves a copy of each of Adnan's current listings, so it can still show (as sold) after it leaves the feed.
+async function saveMyListings(client: PoolClient) {
+  const names = myAgentNames();
+  if (names.length === 0) return;
+  await client.query(
+    `INSERT INTO "MyListing" ("listingKey", "mlsNumber", "data", "firstSeen", "lastSeen")
+     SELECT l."listingKey", l."mlsNumber", row_to_json(l)::text, now(), now()
+     FROM "MlsListing" l
+     WHERE EXISTS (
+       SELECT 1 FROM "MlsMember" m
+       WHERE lower(m."name") = ANY($1) AND l."agentKeys" LIKE '%|' || m."memberKey" || '|%'
+     )
+     ON CONFLICT ("listingKey") DO UPDATE SET "mlsNumber" = EXCLUDED."mlsNumber", "data" = EXCLUDED."data", "lastSeen" = now()`,
+    [names],
+  );
+}
+
 export async function getSyncState(): Promise<SyncState & { configured: boolean }> {
   const client = await mlsPool.connect();
   try {
     const state = await readState(client);
-    const { rows } = await client.query<{ n: string }>(`SELECT count(*)::text AS n FROM "MlsListing"`);
+    const { rows } = await client.query<{ n: string }>(
+      `SELECT count(*)::text AS n FROM "MlsListing"`,
+    );
     return { ...state, listings: Number(rows[0]?.n ?? 0), configured: ddfConfigured() };
   } finally {
     client.release();
@@ -130,7 +244,16 @@ export async function runSync({ budgetMs = 45_000, force = false } = {}) {
 
   let state = await readState(client);
   try {
-    if (!force && state.lastRunAt && state.mode === "idle" && started - Date.parse(state.lastRunAt) < MIN_GAP_MS) {
+    if (
+      !force &&
+      state.lastRunAt &&
+      state.mode === "idle" &&
+      started - Date.parse(state.lastRunAt) < MIN_GAP_MS
+    ) {
+      const memberError = await myListingsStep(client, started + 20_000);
+      if (memberError !== (state.lastMemberError ?? "")) {
+        await writeState(client, { ...state, lastMemberError: memberError || undefined });
+      }
       return { ok: true, result: "Checked recently, skipping" };
     }
 
@@ -138,10 +261,22 @@ export async function runSync({ budgetMs = 45_000, force = false } = {}) {
     const fullDue = !state.lastFullAt || started - Date.parse(state.lastFullAt) > FULL_EVERY_MS;
     if (state.mode === "idle") {
       if (fullDue) {
-        state = { ...state, mode: "full", runStartedAt: now.toISOString(), nextLink: propertyUrl() };
+        state = {
+          ...state,
+          mode: "full",
+          runStartedAt: now.toISOString(),
+          nextLink: propertyUrl(),
+        };
       } else {
-        const since = new Date(Date.parse(state.lastUpdateAt ?? state.lastFullAt ?? now.toISOString()) - 10 * 60 * 1000);
-        state = { ...state, mode: "update", runStartedAt: now.toISOString(), nextLink: propertyUrl({ modifiedSince: since }) };
+        const since = new Date(
+          Date.parse(state.lastUpdateAt ?? state.lastFullAt ?? now.toISOString()) - 10 * 60 * 1000,
+        );
+        state = {
+          ...state,
+          mode: "update",
+          runStartedAt: now.toISOString(),
+          nextLink: propertyUrl({ modifiedSince: since }),
+        };
       }
     }
 
@@ -164,9 +299,16 @@ export async function runSync({ budgetMs = 45_000, force = false } = {}) {
     if (!state.nextLink) {
       if (state.mode === "full") {
         // Everything still in the feed was touched during this full run; the rest has sold or expired.
-        const { rowCount } = await client.query(`DELETE FROM "MlsListing" WHERE "syncedAt" < $1`, [syncedAt]);
+        const { rowCount } = await client.query(`DELETE FROM "MlsListing" WHERE "syncedAt" < $1`, [
+          syncedAt,
+        ]);
         finished = `full refresh done, removed ${rowCount ?? 0} off-market`;
-        state = { ...state, mode: "idle", lastFullAt: syncedAt.toISOString(), lastUpdateAt: syncedAt.toISOString() };
+        state = {
+          ...state,
+          mode: "idle",
+          lastFullAt: syncedAt.toISOString(),
+          lastUpdateAt: syncedAt.toISOString(),
+        };
       } else {
         finished = "update done";
         state = { ...state, mode: "idle", lastUpdateAt: syncedAt.toISOString() };
@@ -175,6 +317,7 @@ export async function runSync({ budgetMs = 45_000, force = false } = {}) {
     }
 
     await fillOfficeNames(client, deadline + 5_000);
+    const memberError = await myListingsStep(client, deadline + 8_000);
 
     const result = `${saved} listings saved from ${pages} page(s)${finished ? `; ${finished}` : "; will continue next run"}`;
     state = {
@@ -183,6 +326,7 @@ export async function runSync({ budgetMs = 45_000, force = false } = {}) {
       lastError: undefined,
       lastResult: result,
       lastOfficeError: officeError || undefined,
+      lastMemberError: memberError || undefined,
     };
     await writeState(client, state);
     return { ok: true, result };

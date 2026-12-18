@@ -44,14 +44,28 @@ export function MlsGallery({ photos, alt }: { photos: string[]; alt: string }) {
           onClick={() => setOpen(true)}
           aria-label="Open full-screen photos"
         >
-          <img src={photos[index]} alt={`${alt}, photo ${index + 1}`} className="h-full w-full object-cover" />
+          <img
+            src={photos[index]}
+            alt={`${alt}, photo ${index + 1}`}
+            className="h-full w-full object-cover"
+          />
         </button>
         {count > 1 ? (
           <>
-            <button type="button" className={`${arrow} left-3`} onClick={() => go(-1)} aria-label="Previous photo">
+            <button
+              type="button"
+              className={`${arrow} left-3`}
+              onClick={() => go(-1)}
+              aria-label="Previous photo"
+            >
               ‹
             </button>
-            <button type="button" className={`${arrow} right-3`} onClick={() => go(1)} aria-label="Next photo">
+            <button
+              type="button"
+              className={`${arrow} right-3`}
+              onClick={() => go(1)}
+              aria-label="Next photo"
+            >
               ›
             </button>
             <span className="absolute right-3 bottom-3 bg-navy/80 px-2 py-1 text-xs text-white">

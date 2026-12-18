@@ -5,11 +5,7 @@ import { formatCount, formatNumber, formatPrice, formatStatus } from "@/lib/form
 import { focusRing } from "@/lib/site";
 
 export function isRenderableImage(src: string) {
-  return (
-    src.startsWith("/") ||
-    src.startsWith("https://") ||
-    src.startsWith("http://")
-  );
+  return src.startsWith("/") || src.startsWith("https://") || src.startsWith("http://");
 }
 
 export function ListingPhoto({
@@ -85,9 +81,7 @@ export function listingFactItems(listing: Listing) {
     { label: "Beds", value: formatCount(listing.beds) },
     {
       label: "Baths",
-      value: bathsWereSpecified(listing.description)
-        ? formatCount(listing.baths)
-        : "Not specified",
+      value: bathsWereSpecified(listing.description) ? formatCount(listing.baths) : "Not specified",
     },
     {
       label: "Square feet",
@@ -108,31 +102,37 @@ function cardPlace(listing: Listing) {
 
 export function ListingCard({ listing }: { listing: Listing }) {
   const place = cardPlace(listing);
+  const sold = listing.status === "sold";
 
   return (
-    <article className="h-full bg-white">
+    <article className="h-full overflow-hidden rounded-[1.75rem] bg-white shadow-[0_4px_18px_rgb(20_40_75/0.07)]">
       <Link
         href={`/listings/${listing.slug}`}
-        className={`flex h-full flex-col border border-line ${focusRing}`}
+        className={`flex h-full flex-col rounded-[1.75rem] ${focusRing}`}
       >
-        <span className="block h-0.5 bg-cyan" aria-hidden="true" />
         <span className="relative block aspect-[4/3] bg-mist">
           <ListingPhoto
             src={listing.imageUrl}
             alt={place ? `${listing.title} in ${place}` : listing.title}
-            sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+            sizes="(min-width: 1024px) 420px, (min-width: 640px) 50vw, 100vw"
           />
-        </span>
-        <span className="flex flex-1 flex-col gap-2 p-5">
-          <span className="text-xs font-medium tracking-[0.18em] text-navy uppercase">
+          <span
+            className={`absolute top-4 left-4 rounded-full px-3.5 py-1.5 font-heading text-xs font-extrabold tracking-[0.12em] uppercase ${
+              sold ? "bg-gold text-navy" : "bg-navy text-white"
+            }`}
+          >
             {formatStatus(listing.status)}
           </span>
-          <span className="text-xl font-medium tracking-tight text-navy">
-            {listing.title}
+        </span>
+        <span className="flex flex-1 flex-col gap-1.5 p-6">
+          <span className="font-heading text-2xl font-extrabold tracking-tight text-navy">
+            {sold ? "Sold" : formatPrice(listing.price)}
           </span>
-          <span className="text-lg text-ink">{formatPrice(listing.price)}</span>
-          {place ? <span className="text-sm text-muted">{place}</span> : null}
-          <span className="mt-auto pt-3 text-sm text-ink">{listingSummary(listing)}</span>
+          <span className="text-base text-ink">{listing.title}</span>
+          {place && place !== listing.title ? (
+            <span className="text-sm text-muted">{place}</span>
+          ) : null}
+          <span className="mt-auto pt-3 text-sm text-ink/80">{listingSummary(listing)}</span>
         </span>
       </Link>
     </article>

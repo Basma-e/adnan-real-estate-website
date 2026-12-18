@@ -64,8 +64,14 @@ export const showingSchema = z.object({
   hasAgent: z.boolean().optional().default(false),
 });
 
+export const callSchema = z.object({
+  date: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a day for the call"),
+  time: z.enum(["morning", "afternoon", "evening"]),
+  topic: z.enum(["buying", "selling", "moving-up", "other"]).optional().default("other"),
+});
+
 export const leadSchema = z.object({
-  type: z.enum(["contact", "valuation", "listing", "buyer", "showing"]),
+  type: z.enum(["contact", "valuation", "listing", "buyer", "showing", "call"]),
   name: z.string().trim().min(2).max(80),
   email: z.string().trim().email("Enter a valid email address"),
   phone: z.string().trim().max(30).optional().default(""),
@@ -74,6 +80,7 @@ export const leadSchema = z.object({
   listingSlug: z.string().trim().max(120).optional().default(""),
   company: z.string().optional(),
   showing: showingSchema.optional(),
+  call: callSchema.optional(),
 });
 
 export type Lead = z.infer<typeof leadSchema>;

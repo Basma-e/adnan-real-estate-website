@@ -38,3 +38,17 @@ export function showingSummary(showing: Showing) {
     lines.push(PREAPPROVAL_LABELS[showing.preapproval] ?? showing.preapproval);
   return lines;
 }
+
+const TOPIC_LABELS: Record<string, string> = {
+  buying: "Buying",
+  selling: "Selling",
+  "moving-up": "Moving up (selling and buying)",
+  other: "Something else",
+};
+
+export function callSummary(call: NonNullable<Lead["call"]>) {
+  return [
+    `Call request: ${formatShowingDay(call.date)}, ${TIME_LABELS[call.time] ?? call.time}`,
+    `About: ${TOPIC_LABELS[call.topic] ?? call.topic}`,
+  ];
+}

@@ -19,7 +19,13 @@ function readViewed(): string[] {
   }
 }
 
-export function BrowseGate({ listingKey, listingLabel }: { listingKey: string; listingLabel: string }) {
+export function BrowseGate({
+  listingKey,
+  listingLabel,
+}: {
+  listingKey: string;
+  listingLabel: string;
+}) {
   const formId = useId();
   const [locked, setLocked] = useState(false);
   const [status, setStatus] = useState<"idle" | "pending" | "error">("idle");
@@ -115,7 +121,13 @@ export function BrowseGate({ listingKey, listingLabel }: { listingKey: string; l
           <label htmlFor={`${formId}-name`} className={labelClass}>
             Name
           </label>
-          <input id={`${formId}-name`} name="name" autoComplete="name" required className={fieldClass} />
+          <input
+            id={`${formId}-name`}
+            name="name"
+            autoComplete="name"
+            required
+            className={fieldClass}
+          />
         </div>
         <div>
           <label htmlFor={`${formId}-email`} className={labelClass}>
@@ -145,7 +157,13 @@ export function BrowseGate({ listingKey, listingLabel }: { listingKey: string; l
         </div>
         <div className="pointer-events-none absolute h-0 w-0 overflow-hidden" aria-hidden="true">
           <label htmlFor={`${formId}-company`}>Company</label>
-          <input id={`${formId}-company`} name="company" tabIndex={-1} autoComplete="off" defaultValue="" />
+          <input
+            id={`${formId}-company`}
+            name="company"
+            tabIndex={-1}
+            autoComplete="off"
+            defaultValue=""
+          />
         </div>
         {status === "error" ? (
           <p role="alert" className="text-sm text-ink">

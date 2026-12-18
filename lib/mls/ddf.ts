@@ -49,7 +49,8 @@ export async function getToken() {
   if (cachedToken && cachedToken.expiresAt > Date.now() + 60_000) return cachedToken.value;
   const username = process.env.DDF_USERNAME?.trim();
   const password = process.env.DDF_PASSWORD?.trim();
-  if (!username || !password) throw new Error("DDF_USERNAME and DDF_PASSWORD are not set in Vercel");
+  if (!username || !password)
+    throw new Error("DDF_USERNAME and DDF_PASSWORD are not set in Vercel");
 
   const response = await fetch(TOKEN_URL, {
     method: "POST",
@@ -108,6 +109,15 @@ export function propertyUrl({ modifiedSince }: { modifiedSince?: Date } = {}) {
   return `${DDF_BASE}/Property?${params.toString().replace(/\+/g, "%20")}`;
 }
 
+/** Every listing from one brokerage (used to fill in listing agents for Sable Realty right away). */
+export function officeListingsUrl(officeKey: string) {
+  const params = new URLSearchParams({
+    $filter: `ListOfficeKey eq ${quote(officeKey)}`,
+    $top: "100",
+  });
+  return `${DDF_BASE}/Property?${params.toString().replace(/\+/g, "%20")}`;
+}
+
 export function officeUrls(officeKey: string) {
   const params = new URLSearchParams({ $filter: `OfficeKey eq ${quote(officeKey)}` });
   return [
@@ -121,11 +131,49 @@ export async function fetchOfficeName(officeKey: string) {
   let lastError = "";
   for (const url of officeUrls(officeKey)) {
     try {
-      const body = (await ddfGet<Record<string, unknown>>(url)) as unknown as Record<string, unknown>;
-      const record = (Array.isArray(body.value) ? body.value[0] : body) as Record<string, unknown> | undefined;
+      const body = (await ddfGet<Record<string, unknown>>(url)) as unknown as Record<
+        string,
+        unknown
+      >;
+      const record = (Array.isArray(body.value) ? body.value[0] : body) as
+        Record<string, unknown> | undefined;
       const name = record?.OfficeName ?? record?.OfficeNameFull ?? record?.Name;
       if (typeof name === "string" && name.trim()) return { name: name.trim(), error: "" };
-      lastError = `no OfficeName field (fields: ${Object.keys(record ?? {}).slice(0, 12).join(", ")})`;
+      lastError = `no OfficeName field (fields: ${Object.keys(record ?? {})
+        .slice(0, 12)
+        .join(", ")})`;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message.slice(0, 200) : String(error);
+    }
+  }
+  return { name: "", error: lastError };
+}
+
+// Reads a REALTOR®'s name from a Member record (used to find Adnan's own listings).
+export async function fetchMemberName(memberKey: string) {
+  const params = new URLSearchParams({ $filter: `MemberKey eq ${quote(memberKey)}` });
+  const urls = [
+    `${DDF_BASE}/Member(${encodeURIComponent(quote(memberKey))})`,
+    `${DDF_BASE}/Member?${params.toString().replace(/\+/g, "%20")}`,
+  ];
+  let lastError = "";
+  for (const url of urls) {
+    try {
+      const body = (await ddfGet<Record<string, unknown>>(url)) as unknown as Record<
+        string,
+        unknown
+      >;
+      const record = (Array.isArray(body.value) ? body.value[0] : body) as
+        Record<string, unknown> | undefined;
+      const full = record?.MemberFullName;
+      const parts = [record?.MemberFirstName, record?.MemberLastName].filter(
+        (v): v is string => typeof v === "string" && v.trim() !== "",
+      );
+      const name = typeof full === "string" && full.trim() ? full.trim() : parts.join(" ").trim();
+      if (name) return { name, error: "" };
+      lastError = `no member name (fields: ${Object.keys(record ?? {})
+        .slice(0, 12)
+        .join(", ")})`;
     } catch (error) {
       lastError = error instanceof Error ? error.message.slice(0, 200) : String(error);
     }

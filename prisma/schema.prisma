@@ -76,6 +76,7 @@ model MlsListing {
   remarks       String    @default("")
   photos        String    @default("[]")
   listingUrl    String    @default("")
+  agentKeys     String    @default("")
   officeKey     String    @default("")
   officeName    String    @default("")
   listedAt      DateTime?
@@ -99,4 +100,20 @@ model MlsSyncState {
   id        String   @id
   value     String   @default("{}")
   updatedAt DateTime @default(now())
+}
+
+model MlsMember {
+  memberKey String   @id
+  name      String   @default("")
+  updatedAt DateTime @default(now())
+}
+
+model MyListing {
+  listingKey String   @id
+  mlsNumber  String   @default("")
+  data       String
+  firstSeen  DateTime @default(now())
+  lastSeen   DateTime @default(now())
+
+  @@index([mlsNumber])
 }

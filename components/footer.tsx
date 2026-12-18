@@ -1,100 +1,82 @@
 import Link from "next/link";
-import { focusRingOnNavy, navLinks, shell, site } from "@/lib/site";
+import { Logo } from "@/components/logo";
+import { BookCallButton, HomeValueButton } from "@/components/site-modals";
+import { focusRingOnNavy, navLinks, site } from "@/lib/site";
+
+const footerLink = `text-white/90 underline-offset-4 hover:text-white hover:underline ${focusRingOnNavy}`;
 
 export function Footer() {
   return (
-    <footer className="border-t border-gold bg-navy text-white">
-      <div className={`${shell} grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4`}>
+    <footer className="border-t-2 border-gold bg-navy text-white">
+      <div className="mx-auto grid w-full max-w-[90rem] gap-10 px-4 py-14 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr] lg:px-10">
         <div>
-          <p className="font-display text-sm tracking-[0.18em] uppercase">
-            {site.agentName}
+          <Logo onNavy />
+          <p className="mt-5 max-w-sm text-base leading-7 text-white/85">
+            Refined guidance and honest numbers on buying, selling and moving up in Edmonton and the
+            surrounding area.
           </p>
-          <p className="mt-3 text-sm text-white">{site.credentials}</p>
-          <p className="mt-3 text-sm leading-6 text-white">{site.brokerage}</p>
-          <p className="mt-2 text-sm leading-6 text-white">{site.brokerageAddress}</p>
-          <p className="mt-2 text-sm text-white">{site.market}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <BookCallButton className="btn-lift inline-flex min-h-12 items-center rounded-full bg-gold px-6 font-heading text-sm font-bold text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+              Book a call
+            </BookCallButton>
+            <HomeValueButton className="btn-lift inline-flex min-h-12 items-center rounded-full border-2 border-white/80 px-6 font-heading text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+              What&apos;s my home worth?
+            </HomeValueButton>
+          </div>
         </div>
         <div>
-          <p className="text-xs font-medium tracking-[0.18em] uppercase">Contact</p>
-          <ul className="mt-3 space-y-2 text-sm">
+          <p className="font-heading text-xs font-bold tracking-[0.2em] text-gold uppercase">
+            Contact
+          </p>
+          <ul className="mt-4 space-y-3 text-base">
             <li>
-              <a
-                href={site.phoneHref}
-                className={`text-white underline-offset-4 hover:underline ${focusRingOnNavy}`}
-              >
+              <a href={site.phoneHref} className={footerLink}>
                 {site.phoneDisplay}
               </a>
-              <p className="mt-1 text-white/80">Call or text</p>
+              <span className="text-white/70"> · call or text</span>
             </li>
             <li>
-              <a
-                href={`mailto:${site.email}`}
-                className={`text-white underline-offset-4 hover:underline ${focusRingOnNavy}`}
-              >
+              <a href={`mailto:${site.email}`} className={footerLink}>
                 {site.email}
               </a>
             </li>
-            <li>
-              <a
-                href={site.instagram}
-                className={`text-white underline-offset-4 hover:underline ${focusRingOnNavy}`}
-              >
+            <li className="flex gap-5">
+              <a href={site.instagram} className={footerLink}>
                 Instagram
               </a>
-            </li>
-            <li>
-              <a
-                href={site.facebook}
-                className={`text-white underline-offset-4 hover:underline ${focusRingOnNavy}`}
-              >
+              <a href={site.facebook} className={footerLink}>
                 Facebook
               </a>
+            </li>
+            <li className="pt-2 text-sm leading-6 text-white/75">
+              {site.brokerage}
+              <br />
+              {site.brokerageAddress}
             </li>
           </ul>
         </div>
         <nav aria-label="Footer">
-          <p className="text-xs font-medium tracking-[0.18em] uppercase">Pages</p>
-          <ul className="mt-3 space-y-2 text-sm">
+          <p className="font-heading text-xs font-bold tracking-[0.2em] text-gold uppercase">
+            Explore
+          </p>
+          <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-base lg:grid-cols-1">
             {navLinks.map((link) => (
               <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className={`text-white underline-offset-4 hover:underline ${focusRingOnNavy}`}
-                >
+                <Link href={link.href} className={footerLink}>
                   {link.label}
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
-        <div className="flex items-center gap-3">
-          <HouseIcon />
-          <p className="text-sm text-white">Equal Housing Opportunity</p>
-        </div>
+      </div>
+      <div className="border-t border-white/15">
+        <p className="mx-auto w-full max-w-[90rem] px-4 py-5 text-xs leading-5 text-white/70 sm:px-8 lg:px-10">
+          © {new Date().getFullYear()} {site.agentName}, {site.credentials}, {site.brokerage}. The
+          trademarks REALTOR®, REALTORS® and the REALTOR® logo are controlled by The Canadian Real
+          Estate Association (CREA) and identify real estate professionals who are members of CREA.
+        </p>
       </div>
     </footer>
-  );
-}
-
-function HouseIcon() {
-  return (
-    <svg
-      viewBox="0 0 32 32"
-      aria-hidden="true"
-      className="h-9 w-9 shrink-0 text-white"
-    >
-      <path
-        d="M5 14.5 16 5l11 9.5V27H5V14.5Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <path
-        d="M13 27v-8h6v8"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-    </svg>
   );
 }

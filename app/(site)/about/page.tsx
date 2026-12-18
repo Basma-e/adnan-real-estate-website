@@ -76,7 +76,7 @@ export default function AboutPage() {
             <Link href="/contact" className={buttonCyan}>
               Contact
             </Link>
-            <Link href="/listings" className={buttonLine}>
+            <Link href="/homes" className={buttonLine}>
               Listings
             </Link>
           </div>
