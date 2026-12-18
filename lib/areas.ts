@@ -26,8 +26,8 @@ export const areas: Area[] = [
     tagline: "Northwest Edmonton",
     summary:
       "Quiet loops and cul-de-sacs, mostly single-detached homes, with parks and ponds close to home.",
-    photo: "/areas/baturyn.png",
-    photoAlt: "A home in Baturyn, Castle Downs",
+    photo: null,
+    photoAlt: "",
     communities: [
       { name: "Chambery" },
       { name: "Elsinore" },
