@@ -186,7 +186,7 @@ export const areas: Area[] = [
             "Beaumont",
             "Fort Saskatchewan",
           ].map((name) => ({ name, town: true })),
-          { name: "Sturgeon County", search: "Sturgeon County", town: true },
+          { name: "Sturgeon County", search: "Rural Sturgeon County", town: true },
         ],
       },
     ],
