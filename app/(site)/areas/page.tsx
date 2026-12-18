@@ -23,7 +23,9 @@ const btnGold =
 
 async function loadCounts() {
   try {
-    return await communityCounts(areas.flatMap((a) => allCommunities(a).map(searchTerm)));
+    return await communityCounts(
+      areas.flatMap((a) => allCommunities(a).map((c) => ({ term: searchTerm(c), town: c.town }))),
+    );
   } catch (error) {
     unstable_rethrow(error);
     return null;

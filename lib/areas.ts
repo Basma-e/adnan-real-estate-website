@@ -5,6 +5,8 @@ export type Community = {
   name: string;
   /** Text used to search the MLS® feed, if different from the name. */
   search?: string;
+  /** A town or county: matched on the MLS® city, not the community. */
+  town?: boolean;
 };
 
 export type CommunityGroup = { label?: string; communities: Community[] };
@@ -95,15 +97,12 @@ export const areas: Area[] = [
     groups: [
       {
         label: "Downtown & core",
-        communities: c(
-          "Downtown",
-          "Oliver",
-          "Queen Mary Park",
-          "McCauley",
-          "Alberta Avenue",
-          "Westmount",
-          "Inglewood",
-        ),
+        communities: [
+          { name: "Downtown", search: "Downtown (Edmonton)" },
+          // The City renamed Oliver; the MLS® feed uses the new name.
+          { name: "Oliver", search: "Wîhkwêntôwin" },
+          ...c("Queen Mary Park", "McCauley", "Alberta Avenue", "Westmount", "Inglewood"),
+        ],
       },
       {
         label: "River valley",
@@ -178,7 +177,7 @@ export const areas: Area[] = [
     groups: [
       {
         communities: [
-          ...c(
+          ...[
             "St. Albert",
             "Sherwood Park",
             "Spruce Grove",
@@ -186,8 +185,8 @@ export const areas: Area[] = [
             "Leduc",
             "Beaumont",
             "Fort Saskatchewan",
-          ),
-          { name: "Sturgeon County", search: "Sturgeon" },
+          ].map((name) => ({ name, town: true })),
+          { name: "Sturgeon County", search: "Sturgeon County", town: true },
         ],
       },
     ],

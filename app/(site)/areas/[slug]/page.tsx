@@ -111,7 +111,7 @@ async function AreaDetail({ params }: { params: Promise<{ slug: string }> }) {
 }
 
 async function AreaListings({ area }: { area: Area }) {
-  const terms = allCommunities(area).map(searchTerm);
+  const terms = allCommunities(area).map((c) => ({ term: searchTerm(c), town: c.town }));
   let counts: Map<string, number> | null = null;
   let latest: Awaited<ReturnType<typeof latestInCommunities>> = [];
   try {
